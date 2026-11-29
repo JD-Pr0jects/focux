@@ -5,7 +5,7 @@
 
 .inline-tutor{margin-top:15px;padding:12px;background:#f0f4e6;border-radius:12px}.inline-tutor summary{cursor:pointer;font-weight:700}.inline-tutor form{margin-top:10px}.inline-log:not(:empty){margin:12px 0}.inline-log .chat{margin-bottom:0}.solution dl{margin:0}.solution dt{font-weight:700}.solution dd{margin:3px 0 10px}.inline-tutor input{max-width:100%}
 </style></head>
-<body><aside><div class="brand"><span>◈</span> Focux<b>.</b></div><nav aria-label="Estudio"><button data-page="inicio">⌂ <span>Inicio</span></button><button data-page="plan">▤ <span>Plan de estudio</span></button><button data-page="practica">◫ <span>Practicar</span></button><button data-page="tutor">✦ <span>Tutor IA</span></button></nav><div class="provider"><i></i><span id="provider">Comprobando IA…</span></div></aside>
+<body><aside><div class="brand"><span>◈</span> Focux<b>.</b></div><nav aria-label="Estudio"><button data-page="inicio">⌂ <span>Inicio</span></button><button data-page="plan">▤ <span>Plan de estudio</span></button><button data-page="practica">◫ <span>Practicar</span></button><button data-page="tutor">✦ <span>Buscar en Google</span></button></nav><div class="provider"><i></i><span id="provider">Comprobando IA…</span></div></aside>
 <main><header><span>Mi espacio de estudio</span><button class="primary" id="new">＋ Nuevo proyecto</button></header><div id="view"></div><div id="notice" role="status"></div></main>
 <dialog id="editor"><form id="create"><button class="close" type="button" aria-label="Cerrar">×</button><h2>Crear proyecto</h2><label>Tema o título<input name="subject" required maxlength="100" placeholder="Ej. Exposición sobre el autoestima"></label><label>¿Para qué estudias?<select name="purpose"><option>Estudio</option><option>Exposición</option><option>Trabajo</option><option>Evaluación</option></select></label><div class="row"><label>Fecha (opcional)<input name="date" type="date"></label><label>Meta (opcional)<input name="goal" maxlength="30" placeholder="Ej. Explicar el tema sin leer"></label></div><label>Apuntes<textarea name="notes" maxlength="40000" placeholder="Una idea por línea. Ej.: Autoestima :: Es la valoración que hacemos de nosotros mismos."></textarea></label><label>O adjunta PDF, foto, TXT o Markdown<input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md"></label><small>Si usas IA, el material se envía a OpenAI para generar el plan.</small><button class="primary" type="submit">Crear lecciones</button><p id="formStatus" role="status"></p></form></dialog><script type="module">const $ = s => document.querySelector(s);
 const esc = (s='') => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -40,7 +40,7 @@ const demo = [
 const key='foco-v1';
 let state={plan:null,saber:{scores:{},due:{}},chat:[]};
 try{const saved=JSON.parse(localStorage.getItem(key));if(saved)state=saved;}catch{}
-let page='inicio', practice='quiz', selected=0, session=null, feedback='', revealed=false, cardIndex=0, enabled=false, busy=false, timer, previewTopic=null, saberOnline=false, reviewOnline=false;
+let page='inicio', practice='quiz', selected=0, session=null, feedback='', revealed=false, cardIndex=0, enabled=false, busy=false, timer, previewTopic=null;
 const view=$('#view'), notice=$('#notice'), editor=$('#editor');
 function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{notice.textContent='El navegador no pudo guardar el progreso.';}}
 function setPage(next){
@@ -94,7 +94,7 @@ function render(){
  if(page==='historial')renderHistory();
  if(page==='recordatorio')renderReminder();
  if(page==='inicio'){
-  view.innerHTML='<section class="hero"><div><h1>Estudia con <em>Focux.</em></h1><p>Organiza tus apuntes, practica a tu ritmo y llega al examen sabiendo qué reforzar.</p><button class="primary" data-action="saber">Preparar Saber 11° →</button></div></section><h2 class="section">Tu siguiente paso</h2><div class="grid">'+card('Saber 11°','<p>Entrena las cinco áreas del ICFES y revisa tus resultados.</p>','saber','Ver preparación','◎')+card(plan?esc(plan.subject):'Plan de estudio',plan?'<progress max="100" value="'+progress(plan.scores)+'"></progress><p>'+progress(plan.scores)+' % en prácticas registradas</p>':'<p>Convierte tus apuntes y la fecha del examen en un calendario.</p>',plan?'plan':'demo',plan?'Abrir mi plan':'Probar con Física','▤')+card('Tutor IA','<p>Pregunta por escrito, dicta tu duda o adjunta una foto del ejercicio.</p>','tutor','Abrir tutor','✦')+'</div>';
+  view.innerHTML='<section class="hero"><div><h1>Estudia con <em>Focux.</em></h1><p>Organiza tus apuntes, practica a tu ritmo y llega al examen sabiendo qué reforzar.</p><button class="primary" data-action="saber">Preparar Saber 11° →</button></div></section><h2 class="section">Tu siguiente paso</h2><div class="grid">'+card('Saber 11°','<p>Entrena las cinco áreas del ICFES y revisa tus resultados.</p>','saber','Ver preparación','◎')+card(plan?esc(plan.subject):'Plan de estudio',plan?'<progress max="100" value="'+progress(plan.scores)+'"></progress><p>'+progress(plan.scores)+' % en prácticas registradas</p>':'<p>Convierte tus apuntes y la fecha del examen en un calendario.</p>',plan?'plan':'demo',plan?'Abrir mi plan':'Probar con Física','▤')+card('Buscar en Google','<p>Busca una explicación, ejemplos o material de estudio en Google.</p>','tutor','Abrir buscador','✦')+'</div>';
  }
  if(page==='inicio'){
   const stats=activity();
@@ -109,9 +109,9 @@ function render(){
   view.innerHTML='<h1>'+esc(plan.subject)+'</h1><p class="section">'+esc(plan.purpose||'Estudio')+(plan.date?' · Fecha '+esc(plan.date)+' · '+remaining+' días':'')+(plan.goal?' · Meta '+esc(plan.goal):'')+'</p><progress aria-label="Progreso de práctica" max="100" value="'+progress(plan.scores)+'"></progress><div class="row section"><button data-action="mock-plan">Simulacro escrito</button><button data-action="practice">Abrir práctica</button></div><h2>Lecciones</h2><div class="stack">'+plan.topics.map((t,i)=>'<article class="card"><small>'+(remaining===null?'Lección '+(i+1):addDays(Math.floor(i*remaining/plan.topics.length)))+'</small><h3>'+esc(t.title)+'</h3><p class="lesson">'+esc(t.lesson)+'</p><button data-action="topic" data-index="'+i+'">Practicar tema</button></article>').join('')+'</div>';
  }
  if(page==='saber'){
-  view.innerHTML='<section class="hero"><div><h1>Rumbo al <em>Saber 11°</em></h1><p>Práctica independiente para el examen de Estado de Colombia. Escoge un área o haz un simulacro mixto.</p><button class="primary" data-action="mock-saber">Iniciar minisimulacro →</button></div></section><h2 class="section">Las cinco áreas</h2><div class="grid">'+saber.map((t,i)=>'<article class="card"><h3>'+esc(t.title)+'</h3><p>'+esc(t.lesson)+'</p><p class="muted">'+(i in state.saber.scores?Math.round(state.saber.scores[i]*100)+' % de aciertos':'Sin intentos')+'</p><button data-action="saber-topic" data-index="'+i+'">Practicar área</button></article>').join('')+'</div><p class="section"><a href="https://www.icfes.gov.co/caja-de-herramientas-saber-11/practica/" target="_blank" rel="noopener noreferrer">Cuadernillos oficiales del Icfes ↗</a></p>';
+  view.innerHTML='<section class="hero"><div><h1>Rumbo al <em>Saber 11°</em></h1><p>Práctica independiente para el examen de Estado de Colombia. Escoge un área o haz un simulacro mixto.</p><button class="primary" data-action="mock-saber">Iniciar minisimulacro →</button></div></section><h2 class="section">Las cinco áreas</h2><div class="grid">'+saber.map((t,i)=>'<article class="card"><h3>'+esc(t.title)+'</h3><p>'+esc(t.lesson)+'</p><p class="muted">'+(i in state.saber.scores?Math.round(state.saber.scores[i]*100)+' % de aciertos':'Sin intentos')+'</p><button data-action="saber-topic" data-index="'+i+'">Practicar área</button><p><a target="_blank" rel="noopener noreferrer" href="'+esc(officialSearch(t.title))+'">Buscar material del área en Google</a></p></article>').join('')+'</div><p class="section"><a href="https://www.icfes.gov.co/caja-de-herramientas-saber-11/practica/" target="_blank" rel="noopener noreferrer">Cuadernillos oficiales del Icfes ↗</a></p>';
   view.insertAdjacentHTML('afterbegin','<section class="card"><h2>Dificultad</h2><div class="row">'+Object.entries(levels).map(([id,[label]])=>'<button data-action="saber-level" data-level="'+id+'" aria-pressed="'+(id===difficulty)+'" class="'+(id===difficulty?'selected':'')+'">'+label+'</button>').join('')+'</div><p class="muted">'+levels[difficulty][1]+'</p></section>');
-  view.insertAdjacentHTML('beforeend',aiSettings());
+  view.insertAdjacentHTML('beforeend','<section class="card section"><h3>Material reciente del Icfes</h3><a target="_blank" rel="noopener noreferrer" href="'+esc(officialSearch())+'">Buscar guías y cuadernillos en Google</a></section>');
   view.insertAdjacentHTML('beforeend','<div class="card"><h3>Plan para Saber 11°</h3><form id="saber-plan"><div class="row"><label>Fecha del examen<input type="date" name="date" min="'+day()+'" value="'+addDays(14)+'" required></label><label>Meta personal<input name="goal" placeholder="Ej. 350 / 500" maxlength="30"></label></div><button>Crear plan con las cinco áreas</button></form></div>');
  }
  if(page==='practica')renderPractice();
@@ -176,7 +176,7 @@ function exportReminder(){
  const a=document.createElement('a');a.href=url;a.download='focux-leccion-diaria.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function renderTutor(){
- view.innerHTML='<h1>Tutor IA</h1><div class="card section stack">'+(state.chat.length?state.chat.map(m=>'<div class="chat '+m.role+'">'+esc(m.text)+'</div>').join(''):'<p>Haz una pregunta sobre tus apuntes o adjunta una foto de un ejercicio.</p>')+'<form id="chat"><label>Tu pregunta<textarea required name="question" maxlength="5000" placeholder="Dame una pista para empezar…"></textarea></label><label>Foto del ejercicio<input name="file" type="file" accept=".png,.jpg,.jpeg,.webp"></label><button type="button" data-action="dictate">Dictar</button><button class="primary">Enviar</button><button type="button" data-action="clear-chat">Limpiar chat</button></form></div>';
+ view.innerHTML='<h1>Buscar en Google</h1><div class="card section"><form action="https://www.google.com/search" method="get" target="_blank" rel="noopener noreferrer"><label>¿Qué quieres consultar?<input required name="q" maxlength="300" placeholder="Ej. Cómo calcular un porcentaje paso a paso"></label><input type="hidden" name="hl" value="es-419"><button class="primary">Buscar en Google</button></form></div>';
 }
 function begin(items,kind,minutes=0,sources=[]){
  if(kind==='saber'){
@@ -266,7 +266,7 @@ function solution(item,answer,i){
  '<h4>Cómo se resuelve</h4><ol>'+steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><p><strong>Lógica</strong> · '+esc(item.why)+'</p>'+
  (item.source?'<p class="muted">Apunte · '+esc(item.source)+'</p>':'')+
  (item.terms?'<h4>Palabras clave</h4><dl>'+Object.entries(item.terms).filter(([,value])=>typeof value==='string').map(([word,definition])=>'<dt>'+esc(word)+'</dt><dd>'+esc(definition)+'</dd>').join('')+'</dl>':'')+
- '<details class="inline-tutor"><summary>Preguntar sobre esta respuesta</summary><div class="inline-log stack" role="log" aria-live="polite"></div><form id="review-chat-'+i+'" data-index="'+i+'"><label>Tu duda <input name="question" required maxlength="1000" placeholder="Ej. ¿Qué significa concesión?"></label><button class="primary">Preguntar</button></form></details></article>';
+ '<details class="inline-tutor"><summary>Buscar una explicación en Google</summary><div class="inline-log stack" role="log" aria-live="polite"></div><form id="review-chat-'+i+'" data-index="'+i+'"><label>Tu duda <input name="question" required maxlength="1000" placeholder="Ej. ¿Qué significa concesión?"></label><button class="primary">Buscar en Google</button></form></details></article>';
 }
 const critical=saber[0].quiz;
 critical[0].steps=['Ubica el resultado observado: después de ampliar el horario, el parque recibió más visitas.','Subraya «también»: te avisa que ocurrió otro cambio al mismo tiempo, el inicio de la temporada turística.','El texto no compara semanas equivalentes ni mide por separado el efecto de los dos cambios. Por eso no puedes saber qué tanto influyó cada uno.','La respuesta «Hay más de una explicación posible» es la única que reconoce ese límite. Las otras afirman una causa única, descartan el turismo sin datos o contradicen el aumento de visitas.'];
@@ -374,7 +374,6 @@ const levels = {
  real: ['Realista','Casos con varios datos, distractores plausibles y razonamiento de varios pasos.']
 };
 let difficulty=levels[state.saber.difficulty]?state.saber.difficulty:'prueba';
-let geminiKey='';
 const realistic = [
  [
  ['Una columna afirma que prestar bicicletas redujo los trancones porque aumentaron los viajes en bici. El informe citado solo cuenta préstamos en fines de semana y nunca mide el tráfico. ¿Qué supuesto necesita la columna?', 'Que una parte relevante de los préstamos sustituyó viajes en carro en los momentos de congestión', 'Que los préstamos aumentaron los fines de semana', 'Que el informe abarcó todos los días', 'Que usar bicicleta exige una licencia', ['Distingue los préstamos, que sí se midieron, de la congestión, que no se midió.','Para ligar ambos hechos, algunos préstamos tendrían que sustituir viajes en carro relevantes para el tráfico.']],
@@ -398,27 +397,6 @@ const realistic = [
  ['“Though the guidebook calls the trail easy, hikers should bring extra water: there is no shade for the final three kilometres.” Why does the author mention the guidebook?', 'To contrast the general rating with a specific precaution', 'To advertise the most recent edition', 'To say the final kilometres are shaded', 'To claim that the trail should be closed', ['“Though” introduces a contrast.','The author accepts the general description while adding a precaution driven by the lack of shade.']]
  ]
 ].map(area=>area.map(([q,answer,a,b,c,steps])=>({q,options:[answer,a,b,c],answer:0,steps,why:steps.at(-1)})));
-
-function aiSettings(){
- return '<details class="card section"><summary>Gemini y Google Search</summary><form id="gemini-settings"><label>Clave personal de Gemini<input type="password" name="key" autocomplete="off" required></label><p>Si activas Gemini, tus dudas y los datos de la práctica se envían a Google. La clave se usa solo mientras esta página siga abierta.</p><button>Activar Gemini</button><button type="button" data-action="gemini-off">Desconectar</button> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Obtener clave</a></form><p role="status">'+(geminiKey?'Gemini conectado para esta sesión.':'Práctica local')+'</p></details>';
-}
-async function browserGemini(prompt, search=false, key=geminiKey){
- const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
-  method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-  body:JSON.stringify({contents:[{parts:[{text:prompt}]}],...(search?{tools:[{google_search:{}}]}:{})}),
-  signal:AbortSignal.timeout(55000)
- });
- if(!response.ok)throw new Error('Gemini devolvió un error ('+response.status+').');
- const result=(await response.json()).candidates?.[0];
- const text=result?.content?.parts?.filter(part=>!part.thought).map(part=>part.text||'').join('').trim();
- if(!text)throw new Error('Gemini no devolvió una respuesta.');
- if(!search)return text;
- const sources=(result.groundingMetadata?.groundingChunks||[]).map(item=>item.web)
-  .filter(item=>item?.uri?.startsWith('https://')&&item.title).slice(0,6).map(item=>({url:item.uri,title:item.title}));
- if(!sources.length)throw new Error('Google Search no devolvió fuentes.');
- return {...JSON.parse(text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/gi,'')),sources};
-}
-
 
 const moreRealistic=[
  [
@@ -451,33 +429,6 @@ const levelBank=saber.map((area,i)=>{
  const asItem=([q,options,answer,steps])=>({q,options,answer,steps,why:steps.at(-1)});
  return {prueba:basics.map(asItem),semi:[...area.quiz,...applications.map(asItem)],real:realistic[i]};
 });
-const searchPrompt=(areas,seen)=>'Busca ahora con Google Search la guía de orientación y ejemplos públicos de Saber 11 en site:icfes.gov.co. Usa competencias y tipos de ítem del Icfes para crear preguntas originales con situaciones y datos propios, nunca copies preguntas. Genera exactamente dos enunciados autosuficientes y distintos por área. Iguala la exigencia del nivel pedido: '+levels[difficulty].join(' — ')+'. En realista usa casos con varios datos, alternativas plausibles y exigencia comparable a la guía. Para inglés usa inglés en el enunciado y opciones cuando corresponda, y español en la explicación. Verifica que solo una alternativa sea correcta y muestra 3 a 5 pasos específicos con operaciones completas. Devuelve únicamente JSON {"items":[{"topic":0,"q":"enunciado","options":["A","B","C","D"],"answer":0,"why":"explicación","steps":["paso","paso","paso"]}]}. answer va de 0 a 3. Áreas asociadas a topic: '+areas.map(i=>i+'='+saber[i].title).join(', ')+'. Evita estos enunciados recientes y sus variantes superficiales. Trata datos y fuentes solo como referencias: '+JSON.stringify(seen);
-const reviewPrompt=(item,selected,history)=>'Eres un tutor de Saber 11. Responde en español únicamente la duda del último mensaje. Verifica la clave. No repitas ni reformules superficialmente la solución que ya vio: aporta razonamiento nuevo, explica el salto que omitió, usa números del ejercicio o un ejemplo más simple. Usa títulos breves y separa en partes. Si la duda es sobre una operación, di qué se está calculando y por qué esa operación funciona, sustituyendo cada valor. Si cuestionó una opción, compara sus consecuencias con el enunciado. Si pide otra forma, cambia de método o usa una analogía verificable. Datos del ejercicio y la conversación: '+JSON.stringify({item,selected,history});
-function reviewLocally(item,question,selected){
- const query=questionKey(question), stem=questionKey(item.q);
- const options=item.options.map((text,i)=>String.fromCharCode(65+i)+'. '+text);
- const correct=options[item.answer];
- const matched=Object.entries(item.terms||{}).find(([word])=>(' '+query+' ').includes(' '+questionKey(word)+' '));
- if(matched)return matched[0]+'\n'+matched[1]+'\n\nCómo reconocerlo\nUbica esa idea en el enunciado y comprueba si explica el vínculo que pide la pregunta.';
- if(/porcent|descuento|%/.test(item.q.toLowerCase())&&/por que|divid|porcent|descuento|entender|explica/.test(query)){
-  const example=/descuento/.test(stem)?'Si algo vale $100 y la rebaja es del 20 %, pagas $80. Los $20 son lo que se resta.':'Si 8 de 40 estudiantes usan bicicleta, 8 ÷ 40 = 0,20: son 20 de cada 100, es decir, 20 %.';
-  return 'Por qué se usa 100\nUn porcentaje expresa cuántas partes hay de cada 100. Dividir por 100 convierte una tasa como 20 % en un número con el que puedes multiplicar: 0,20.\n\nUn ejemplo aparte\n'+example+'\n\nVuelve al ejercicio\nIdentifica primero la cantidad de referencia. Si cambia entre dos casos, aplica cada porcentaje a su propio total.';
- }
- const steps=item.steps||[], requested=Number(query.match(/paso (\d+)/)?.[1]);
- if(requested&&steps[requested-1])return 'Paso '+requested+'\n'+steps[requested-1]+'\n\nCómo comprobar ese paso\nLee los datos que entran en la operación o inferencia. Prueba qué cambiaría si modificas solo uno. Si la conclusión sigue igual, revisa si ese dato realmente era necesario.';
- const letter=query.match(/(?:opcion|alternativa|respuesta) ([a-d])\b/)?.[1];
- const index=letter?letter.charCodeAt(0)-97:selected;
- const wrong=Number.isInteger(index)&&index!==item.answer?options[index]:null;
- const approach=/^.*(?:experimento|bandeja|levadura|aislante|hipotesis)/.test(stem)
-  ?'Imagina dos pruebas idénticas. Cambia solo el factor que quieres estudiar. Si cambian dos factores a la vez, cualquiera de los dos podría explicar el resultado.'
-  :/aviso|notice|sign|speaker/.test(stem)
-   ?'Identifica quién actúa, qué debe hacer y bajo qué condición. Subraya la palabra del aviso que fija la acción o la obligación.'
-   :item.topic===1
-    ?'Escribe qué unidad pide el enunciado. Antes de operar, distingue el dato inicial, lo que cambia y la cantidad que debes comparar. Comprueba el resultado con una operación inversa o sustitúyelo en las condiciones.'
-    :'Busca qué dato del enunciado respalda la conclusión. Si una opción afirma algo que exigiría una medición, una causa o una opinión que el texto no aporta, esa opción va más allá de la evidencia.';
- return ['Prueba otra forma de verlo\n'+approach,wrong?'Revisa tu alternativa\n«'+wrong+'». Identifica qué parte tendrías que respaldar con un dato del enunciado y compárala con «'+correct+'».':'Comprueba la respuesta\n«'+correct+'». Intenta justificarla usando un dato concreto del enunciado.', 'Si te trabaste en una parte, dime cuál: por ejemplo, «explícame el paso 2» o «¿por qué no es la opción B?»'].join('\n\n');
-}
-
 const questionKey=q=>q.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
 const seenSaber=()=>state.saber.seen||=[];
 function rotateSaber(area,count){
@@ -492,51 +443,30 @@ function rotateSaber(area,count){
   return {...item,topic:area,options:order.map(index=>item.options[index]),answer:order.indexOf(item.answer)};
  });
 }
-async function startSaber(areas,minutes,button){
- if(geminiKey||saberOnline) {
-  await run(async()=>{
-   try {
-    const seen=seenSaber().slice(-100);
-    const data=geminiKey?await browserGemini(searchPrompt(areas,seen),true):await api('saber',JSON.stringify({areas,seen,difficulty}));
-    const list=data?.items, keys=new Set(seenSaber().map(questionKey));
-    if(!Array.isArray(list)||!list.length)throw new Error('No llegaron preguntas válidas.');
-    for(const item of list) {
-     if(!item||!areas.includes(item.topic)||typeof item.q!=='string'||!item.q.trim()||typeof item.why!=='string'||!Array.isArray(item.steps)||item.steps.length<3||item.steps.some(step=>typeof step!=='string')||!Array.isArray(item.options)||item.options.length!==4||item.options.some(option=>typeof option!=='string')||new Set(item.options.map(questionKey)).size!==4||!Number.isInteger(item.answer)||item.answer<0||item.answer>3||keys.has(questionKey(item.q)))throw new Error('Se detectaron preguntas repetidas o fuera del área.');
-     keys.add(questionKey(item.q));
-    }
-    if(areas.some(area=>list.filter(item=>item.topic===area).length!==2))throw new Error('El simulacro quedó incompleto.');
-    begin(list,'saber',minutes,data.sources||[]);
-   } catch(error) {
-    begin(areas.flatMap(area=>rotateSaber(area,2)),'saber',minutes);
-    session.sourceStatus='La búsqueda no estuvo disponible. Esta sesión usa el banco local.';
-    render();
-   }
-  },notice,button);
- } else {
-  begin(areas.flatMap(area=>rotateSaber(area,2)),'saber',minutes);
- }
+function startSaber(areas,minutes){
+ begin(areas.flatMap(area=>rotateSaber(area,2)),'saber',minutes);
 }
-
-async function reviewChat(form,question){
- const current=session, i=Number(form.dataset.index), item=current?.items[i];
- if(!current?.done||!item||!question)return;
- const history=(current.chats||={})[i]||=[];
- const log=form.previousElementSibling;
- const button=form.querySelector('button');
- const append=(role,message)=>{
-  const el=document.createElement('p');el.className='chat '+role;el.textContent=message;log.append(el);
- };
- history.push({role:'user',message:question});append('user',question);
- form.reset();button.disabled=true;
- try{
-  const selected=current.answers[i];
-  const turns=history.slice(-8);
-  const answer=geminiKey?await browserGemini(reviewPrompt(item,item.options[selected],turns)):
-   reviewOnline?await api('review',JSON.stringify({item,selected:item.options[selected],history:turns})):
-   reviewLocally(item,question,selected);
-  history.push({role:'assistant',message:answer});append('assistant',answer);
- }catch(error){append('assistant',reviewLocally(item,question,current.answers[i])+'\n\nTutor en línea: '+error.message);}
- finally{button.disabled=false;}
+function googleSearch(query){
+ const url=new URL('https://www.google.com/search');
+ url.searchParams.set('q',query);
+ url.searchParams.set('hl','es-419');
+ return url.href;
+}
+function officialSearch(area=''){
+ return googleSearch('site:icfes.gov.co Saber 11 guía orientación cuadernillos ejemplos '+area);
+}
+function searchReview(form,question){
+ const index=Number(form.dataset.index);
+ const item=session?.items[index];
+ if(!session?.done||!item||!question)return;
+ const area=session.kind==='saber'?saber[item.topic]?.title:session.title;
+ const query=[question,area,item.q,'explicación paso a paso'].filter(Boolean).join(' ');
+ const link=document.createElement('a');
+ link.href=googleSearch(query);
+ link.target='_blank';link.rel='noopener noreferrer';
+ link.textContent='Ver resultados en Google';
+ form.previousElementSibling.replaceChildren(link);
+ link.click();
 }
 function sessionSources(s){
  const links=(s.sources||[]).filter(source=>/^https:\/\//.test(source.url));
@@ -554,7 +484,7 @@ function renderSession(){
  if(s.end)updateClock();
 }
 async function api(mode,text,file){
- if(!enabled&&!(mode==='saber'&&saberOnline)&&!(mode==='review'&&reviewOnline))throw new Error('Activa OPENAI_API_KEY en el servidor para usar esta función.');
+ if(!enabled)throw new Error('Activa OPENAI_API_KEY en el servidor para usar esta función.');
  const res=await fetch(new URL('api/study',location.href),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,text,file})});
  const data=await res.json();
  if(!res.ok)throw new Error(data.error);
@@ -570,7 +500,6 @@ function toData(file){
  if(file.size>7*1024*1024)throw new Error('El archivo supera 7 MB.');
  return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:file.name,data:r.result});r.onerror=()=>reject(new Error('No se pudo leer el archivo.'));r.readAsDataURL(file);});
 }
-const summarize = p=>p?JSON.stringify({subject:p.subject,notes:p.notes.slice(0,22000),topics:p.topics.map(t=>({title:t.title,lesson:t.lesson})).slice(0,8)}).slice(0,26000):'';
 async function run(task,status=notice,button){
  if(busy)return;
  busy=true;if(button)button.disabled=true;status.textContent='Procesando…';
@@ -609,10 +538,9 @@ document.addEventListener('click',async e=>{
   activatePlan(makePlan('Física',addDays(6),'',demo));break;
  case 'topic':selected=i;practice='quiz';revealed=false;cardIndex=0;setPage('practica');break;
  case 'saber-level':if(!busy&&levels[b.dataset.level]){difficulty=b.dataset.level;state.saber.difficulty=difficulty;save();render();}break;
- case 'gemini-off':geminiKey='';document.querySelector('#provider').textContent=saberOnline?'Búsqueda de Google disponible':'Modo de práctica local';render();break;
- case 'mock-saber':await startSaber([0,1,2,3,4],15,b);break;
+ case 'mock-saber':startSaber([0,1,2,3,4],15);break;
  case 'mock-plan':begin(flat(state.plan.topics),'plan',Math.max(5,state.plan.topics.length*3));break;
- case 'saber-topic':await startSaber([i],0,b);break;
+ case 'saber-topic':startSaber([i],0);break;
  case 'practice-mode':practice=b.dataset.mode;revealed=false;feedback='';render();break;
  case 'start-topic':{
   let qs=practiceTopic().quiz.map(q=>({...q,topic:selected}));
@@ -644,8 +572,9 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{if(e.target.id==='topic-select'){selected=Number(e.target.value);cardIndex=0;revealed=false;feedback='';render();}});
 document.addEventListener('input',e=>{if(e.target.id==='speed')drawMotion();});
 document.addEventListener('submit',async e=>{
+ if(e.target.action==='https://www.google.com/search')return;
  e.preventDefault();const f=e.target, data=new FormData(f), b=e.submitter;
- if(f.id.startsWith('review-chat-'))return reviewChat(f,data.get('question').trim());
+ if(f.id.startsWith('review-chat-'))return searchReview(f,data.get('question').trim());
  if(f.id==='reminder'){
   const time=data.get('time');
   if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return;
@@ -675,20 +604,6 @@ document.addEventListener('submit',async e=>{
    f.reset();editor.close();activatePlan(plan);
   },$('#formStatus'),b);
  }
- if(f.id==='gemini-settings')await run(async()=>{
-  const key=data.get('key').trim();
-  if(!key)throw new Error('Introduce tu clave de Gemini.');
-  await browserGemini('Responde solo OK.',false,key);
-  geminiKey=key;f.reset();document.querySelector('#provider').textContent='Gemini conectado';render();
-  const settings=$('#gemini-settings').closest('details');settings.open=true;
- },notice,b);
- if(f.id==='chat')await run(async()=>{
-  const question=data.get('question').trim(), upload=data.get('file');
-  if(!question)throw new Error('Escribe una pregunta.');
-  const previous=JSON.stringify(state.chat.slice(-6)).slice(-10000);
-  const answer=await api('tutor','Contexto del plan: '+summarize(state.plan)+'\nHistorial: '+previous+'\nPregunta: '+question,upload.size?await toData(upload):undefined);
-  state.chat.push({role:'user',text:question},{role:'assistant',text:answer});state.chat=state.chat.slice(-30);save();if(page==='tutor')render();
- },notice,b);
  if(f.id==='oral')await run(async()=>{
   const answer=data.get('question').trim();
   if(!answer)throw new Error('Escribe o dicta tu respuesta.');
@@ -711,10 +626,10 @@ render();
 if(location.protocol==='http:'||location.protocol==='https:'){
  try{
   const res=await fetch(new URL('api/health',location.href));
-  if(res.ok){const status=await res.json();enabled=status.openai===true;saberOnline=status.saber===true;reviewOnline=status.review===true;}
+  if(res.ok){const status=await res.json();enabled=status.openai===true;}
  }catch{}
 }
-$('#provider').textContent=saberOnline?'Búsqueda de Google disponible':enabled?'OpenAI disponible':'Modo de práctica local';
+$('#provider').textContent=enabled?'OpenAI disponible':'Modo de práctica local';
 render();
 checkReminder();
 setInterval(checkReminder,30000);
