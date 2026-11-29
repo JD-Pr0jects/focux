@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Focux — Estudio personal</title><style>@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
+:root{font-family:"DM Sans",sans-serif;color:#162c28;background:#f5f5ed;--ink:#162c28;--green:#203e36;--lime:#d9ed88;--line:#dce1d5;--paper:#fffef8}*{box-sizing:border-box}body{margin:0;display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}aside{background:#fffef8;border-right:1px solid var(--line);padding:32px 20px;display:flex;flex-direction:column;gap:45px}.brand{font-size:38px;font-weight:700;letter-spacing:-3px}.brand span{color:#477c61;font-size:30px;margin-right:5px}.brand b{color:#477c61}nav{display:grid;gap:8px}button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:var(--paper);color:var(--ink);font-weight:700}button:hover{filter:brightness(.96)}button:disabled{opacity:.55;cursor:wait}nav button{text-align:left;background:transparent;border:0;color:#435951}nav button span{margin-left:9px}nav button[aria-current=page]{background:#e8efdd;color:#203e36}.provider{margin-top:auto;font-size:13px;display:flex;align-items:center;gap:8px}.provider i{width:8px;height:8px;border-radius:50%;background:#6c925c}main{padding:28px 5vw 48px;min-width:0}header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:25px;color:#4d6158}.primary{background:var(--lime);border-color:transparent;color:#1e3529}.hero{background:#203e36;color:#fbfbed;border-radius:24px;padding:clamp(25px,5vw,65px);position:relative;overflow:hidden;min-height:282px;display:flex;align-items:center}.hero>div{position:relative;z-index:1}.hero::after{content:"";position:absolute;right:-28px;top:-47px;width:360px;height:360px;border-radius:50%;background:repeating-radial-gradient(circle at center,transparent 0 13px,#cbeb9c44 14px 15px);opacity:.7}.hero em{color:var(--lime);font-weight:400}.hero p{max-width:400px;color:#e0eadc}.hero button{margin-top:7px}h1,h2,h3,p{margin:0 0 12px}h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400}h1{font-size:clamp(38px,6vw,74px);line-height:.95}h2{font-size:38px}p{line-height:1.55}.section{margin:29px 0 13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:20px;min-width:0;overflow-wrap:anywhere}.card button{margin:4px 5px 4px 0}.icon{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#eaf0d9;margin-bottom:14px;color:#315644;font-size:22px}.muted,small{color:#54665d}progress{width:100%;accent-color:#588260}.stack{display:grid;gap:12px}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}label{display:grid;gap:5px;margin:12px 0}input,textarea,select{padding:10px;border-radius:8px;border:1px solid #abb9ac;background:white;color:var(--ink);width:100%}textarea{min-height:95px;resize:vertical}dialog{width:min(560px,94vw);max-height:90vh;border:1px solid var(--line);border-radius:18px;padding:26px;color:var(--ink);background:var(--paper)}dialog::backdrop{background:#172c27aa}.close{float:right}.chat{white-space:pre-wrap;background:#edf2e3;padding:12px;border-radius:10px}.chat.user{background:#e4ebdf;margin-left:8%}.chat.assistant{margin-right:8%}#notice:not(:empty){margin-top:14px;padding:12px;background:#e9efdd;border-radius:10px}.selected{background:var(--lime)}@media(max-width:750px){body{display:block}aside{padding:12px 4vw;gap:8px;border-right:0;border-bottom:1px solid var(--line)}.brand{font-size:27px}nav{display:flex;overflow:auto;gap:3px}nav button{white-space:nowrap;padding:8px;font-size:13px}nav button span{margin-left:2px}.provider{display:none}main{padding-top:14px}.grid{grid-template-columns:1fr}.hero::after{right:-235px;opacity:.35}}
+.section.score{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:#eaf4cd;border-color:#c8dd9e}.score strong{display:inline-block;font-size:clamp(48px,10vw,88px);line-height:.95;letter-spacing:-.07em;animation:score-in .46s cubic-bezier(.2,.9,.35,1.35) both}.score small{font-size:.32em;letter-spacing:0;margin-left:8px}.solution{border-left:5px solid #a7b4a1}.solution.right{border-left-color:#528663}.solution.wrong{border-left-color:#c06451}.solution small{font-weight:700}.solution h4{margin-bottom:6px}.solution ol{margin-top:0;padding-left:23px}.solution li+li{margin-top:6px}.lesson{white-space:pre-line}.flashcard{padding:clamp(16px,4vw,36px);border-radius:16px;background:#ecf2d8;transform-origin:center;min-height:170px}.flashcard.flipped{background:#e0edd9;animation:flip-in .35s ease-out}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;white-space:nowrap;border-bottom:1px solid var(--line)}tbody tr:last-child td{border-bottom:0}.confetti{position:fixed;inset:0;z-index:10;pointer-events:none}.confetti i{position:absolute;top:36%;left:50%;width:10px;height:15px;border-radius:3px;background:hsl(var(--hue) 70% 50%);animation:burst .9s ease-out both}button{transition:transform .17s ease,box-shadow .17s ease,background-color .17s ease}button:hover{transform:translateY(-2px);box-shadow:0 4px 0 #203e3620}button:active{transform:translateY(1px) scale(.96);box-shadow:none}button.selected{animation:score-in .28s ease-out}.hero>div{animation:rise-in .42s ease-out}.hero::after{animation:ring-drift 8s ease-in-out infinite alternate}@keyframes ring-drift{to{transform:translate(-14px,19px) scale(1.09)}}@keyframes score-in{from{transform:scale(.85);opacity:.35}to{transform:scale(1);opacity:1}}@keyframes flip-in{from{transform:perspective(700px) rotateY(-32deg);opacity:.45}to{transform:perspective(700px) rotateY(0);opacity:1}}@keyframes rise-in{from{transform:translateY(14px);opacity:.45}to{transform:translateY(0);opacity:1}}@keyframes burst{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;transform:none!important}}
+
+.inline-tutor{margin-top:15px;padding:12px;background:#f0f4e6;border-radius:12px}.inline-tutor summary{cursor:pointer;font-weight:700}.inline-tutor form{margin-top:10px}.inline-log:not(:empty){margin:12px 0}.inline-log .chat{margin-bottom:0}.solution dl{margin:0}.solution dt{font-weight:700}.solution dd{margin:3px 0 10px}.inline-tutor input{max-width:100%}
+</style></head>
+<body><aside><div class="brand"><span>◈</span> focux<b>.</b></div><nav aria-label="Estudio"><button data-page="inicio">⌂ <span>Inicio</span></button><button data-page="plan">▤ <span>Plan de estudio</span></button><button data-page="practica">◫ <span>Practicar</span></button><button data-page="tutor">✦ <span>Tutor IA</span></button></nav><div class="provider"><i></i><span id="provider">Comprobando IA…</span></div></aside>
+<main><header><span>Mi espacio de estudio</span><button class="primary" id="new">＋ Nuevo proyecto</button></header><div id="view"></div><div id="notice" role="status"></div></main>
+<dialog id="editor"><form id="create"><button class="close" type="button" aria-label="Cerrar">×</button><h2>Crear proyecto</h2><label>Tema o título<input name="subject" required maxlength="100" placeholder="Ej. Exposición sobre el autoestima"></label><label>¿Para qué estudias?<select name="purpose"><option>Estudio</option><option>Exposición</option><option>Trabajo</option><option>Evaluación</option></select></label><div class="row"><label>Fecha (opcional)<input name="date" type="date"></label><label>Meta (opcional)<input name="goal" maxlength="30" placeholder="Ej. Explicar el tema sin leer"></label></div><label>Apuntes<textarea name="notes" maxlength="40000" placeholder="Una idea por línea. Ej.: Autoestima :: Es la valoración que hacemos de nosotros mismos."></textarea></label><label>O adjunta PDF, foto, TXT o Markdown<input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md"></label><small>Si usas IA, el material se envía a OpenAI para generar el plan.</small><button class="primary" type="submit">Crear lecciones</button><p id="formStatus" role="status"></p></form></dialog><script type="module">const $ = s => document.querySelector(s);
+const esc = (s='') => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day = (date=new Date()) => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+const addDays = (n,date=new Date()) => {const d=new Date(date);d.setDate(d.getDate()+n);return day(d);};
+const topic = (title,lesson,card,items) => ({title,lesson,cards:[{q:card[0],a:card[1]}],quiz:items.map(([q,options,answer,why])=>({q,options,answer,why}))});
+const saber = [
+ topic('Lectura Crítica','Identifica la intención, las conexiones entre ideas y qué conclusiones permite el texto.',['¿Qué es una inferencia?','Una conclusión que se obtiene a partir de pistas del texto.'],[
+ ['El parque recibió más visitantes tras ampliar su horario. El informe advierte que también empezó la temporada turística. ¿Qué conclusión es válida?',['El horario fue la única causa','El turismo no influyó','Hay más de una explicación posible','El parque perdió visitantes'],2,'El texto señala dos cambios simultáneos y no aísla el efecto de cada uno.'],
+ ['«Aunque bajó el costo, el consumo siguió igual». ¿Qué introduce «aunque»?',['Una causa','Una concesión','Una enumeración','Una definición'],1,'Introduce una circunstancia que contrasta con el resultado.']]),
+ topic('Matemáticas','Interpreta datos y relaciones, elige una estrategia y justifica el resultado.',['¿Cómo se calcula un porcentaje de cambio?','Divide el cambio por el valor inicial y multiplica por 100.'],[
+ ['Un pasaje de $2.500 sube a $3.000. ¿En qué porcentaje aumentó?',['16,7 %','25 %','50 %','20 %'],3,'El aumento fue de $500 respecto de $2.500.'],
+ ['Dos planes cobran $8.000 + $500/km y $5.000 + $1.000/km. ¿A qué distancia cuestan igual?',['3 km','6 km','8 km','13 km'],1,'Iguala los costos y resuelve 3.000 = 500 × distancia.']]),
+ topic('Sociales y Ciudadanas','Distingue intereses, perspectivas y efectos de una decisión colectiva.',['¿Qué es una fuente primaria?','Un registro producido por personas o instituciones directamente vinculadas con el hecho.'],[
+ ['Un municipio quiere construir una vía. Vecinos piden conservar un humedal y comerciantes buscan reducir tiempos de viaje. ¿Qué opción estudia ambas posiciones?',['Cancelar la reunión','Escoger la vía más barata','Comparar rutas según movilidad e impacto ambiental','Decidir solo con comerciantes'],2,'Incluye los dos intereses y permite comparar consecuencias.'],
+ ['Dos periódicos cubren una protesta con testimonios de actores distintos. ¿Cómo contrastar ambos relatos?',['Revisar qué voces usan y con qué evidencia','Elegir el título más corto','Asumir que ambos tienen los mismos datos','Descartar todos los testimonios'],0,'Contrastar fuentes requiere revisar la evidencia y la perspectiva de cada una.']]),
+ topic('Ciencias Naturales','Explica fenómenos, interpreta evidencia y plantea controles para una hipótesis.',['¿Qué es una variable de control?','Una condición que se mantiene igual para aislar el efecto de la variable estudiada.'],[
+ ['Quieres saber si la luz cambia el crecimiento de una planta. ¿Qué diseño aísla mejor su efecto?',['Cambiar luz y riego','Usar especies distintas','Cambiar la luz y mantener iguales especie y riego','Variar maceta, fertilizante y luz'],2,'Si cambias solo la luz, puedes atribuirle con más confianza una diferencia.'],
+ ['Una lata fría se cubre de gotas al sacarla de la nevera. ¿De dónde sale el agua?',['Del metal','Del vapor del aire que se condensa','Del interior a través del metal','De la evaporación de las gotas'],1,'El vapor se enfría junto a la superficie y pasa a estado líquido.']]),
+ topic('Inglés','Practica avisos, conversaciones y comprensión de textos breves.',['¿Qué comunica «unless»?','Expresa una excepción o condición: a menos que.'],[
+ ['Sign: “Please return books at the front desk before 5 p.m.” Where would you see it?',['At a stadium','At a bakery','At a pharmacy','At a library'],3,'The sign explains where and when to return books.'],
+ ['“I missed the bus, so I walked to school.” Why did the speaker walk?',['The bus was missed','The school was closed','The speaker was on the bus','It was raining'],0,'“So” introduces the result of missing the bus.']])
+];
+const demo = [
+ topic('Movimiento rectilíneo','En MRU, la posición cambia a ritmo constante. Usa Δx = v × t y conserva las unidades.',['¿Qué es el desplazamiento?','La diferencia entre posición final e inicial.'],[
+ ['Una bicicleta mantiene 6 m/s durante 8 s. ¿Cuánto recorre?',['14 m','48 m','4,8 m','64 m'],1,'Multiplica 6 m/s por 8 s.'],
+ ['¿Cuál es la aceleración en MRU?',['6 m/s²','Variable','0 m/s²','Depende de la masa'],2,'La velocidad permanece constante.']]),
+ topic('Aceleración','En MRUA, la aceleración es constante. Puedes calcular v = v₀ + a × t.',['¿Cuál es la unidad SI de aceleración?','Metros por segundo al cuadrado.'],[
+ ['Un móvil parte del reposo y acelera 3 m/s² durante 4 s. ¿Cuál es su velocidad?',['12 m/s','7 m/s','0,75 m/s','16 m/s'],0,'Aplica v = 0 + 3 × 4.'],
+ ['Un auto pasa de 20 a 10 m/s en 5 s. ¿Cuál es su aceleración media?',['2 m/s²','−2 m/s²','6 m/s²','−6 m/s²'],1,'El cambio de velocidad es −10 m/s. Divídelo por 5 s.']])
+];
+const key='foco-v1';
+let state={plan:null,saber:{scores:{},due:{}},chat:[]};
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved)state=saved;}catch{}
+let page='inicio', practice='quiz', selected=0, session=null, feedback='', revealed=false, cardIndex=0, enabled=false, busy=false, timer, previewTopic=null, saberOnline=false, reviewOnline=false;
+const view=$('#view'), notice=$('#notice'), editor=$('#editor');
+function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{notice.textContent='El navegador no pudo guardar el progreso.';}}
+function setPage(next){
+ if(page==='session'&&next!=='session'&&!session.done){
+  if(!confirm('¿Salir de esta práctica? Se perderán las respuestas de este intento.'))return;
+  clearInterval(timer);
+ }
+ page=next;feedback='';notice.textContent='';render();
+}
+function activity(){
+ const records=state.activity||{};
+ let streak=0;
+ while(records[addDays(-streak)])streak++;
+ return {streak, attempts:Object.values(records).reduce((a,b)=>a+b,0)};
+}
+function makePlan(subject,date,goal,topics,notes='',purpose='Estudio'){
+ return {id:crypto.randomUUID(),created:Date.now(),subject,date,goal,topics,notes,purpose,scores:{},due:{}};
+}
+function activatePlan(plan){
+ state.plans||={};
+ if(state.plan){state.plan.id||=crypto.randomUUID();state.plans[state.plan.id]=state.plan;}
+ state.plan=plan;
+ state.plans[plan.id]=plan;
+ selected=0;cardIndex=0;revealed=false;save();setPage('plan');
+}
+function localTopics(notes){
+ const sections=notes.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).slice(0,24);
+ const entries=sections.map((line,i)=>{
+  const split=line.indexOf('::');
+  return split>0&&line.slice(split+2).trim()
+   ? {title:line.slice(0,split).trim(), detail:line.slice(split+2).trim()}
+   : {title:'Punto '+(i+1),detail:line};
+ });
+ return Array.from({length:Math.ceil(entries.length/4)},(_,i)=>{
+  const group=entries.slice(i*4,i*4+4);
+  return {title:group.length===1?group[0].title:'Bloque '+(i+1),lesson:group.map(e=>e.title+' · '+e.detail).join('\n'),
+   cards:group.map(e=>({q:'Explica '+e.title,a:e.detail})),
+   quiz:group.map((e,j)=>{
+    const other=entries.filter(x=>x.detail!==e.detail).map(x=>x.detail);
+    if(other.length<1)return {q:'¿Esta idea figura en tus apuntes? «'+e.detail+'»',options:['Sí','No'],answer:0,why:'Coincide con el apunte de '+e.title+'.',steps:['Ubica '+e.title+' en tus apuntes.','Compara la afirmación con el texto original.'],source:e.detail};
+    const options=[...new Set(other)].slice(0,3);const answer=(i+j)%(options.length+1);options.splice(answer,0,e.detail);
+    return {q:'¿Qué apunte corresponde a '+e.title+'?',options,answer,why:'La opción correcta coincide con el apunte asociado. Las otras corresponden a puntos distintos.',steps:['Identifica el punto '+e.title+'.','Busca la idea que anotaste junto a ese punto.','Elige la opción que expresa ese mismo contenido.'],source:e.detail};
+   })};
+ });
+}
+function progress(scores){const values=Object.values(scores);return values.length?Math.round(100*values.reduce((a,b)=>a+b,0)/values.length):0;}
+function card(title,body,action='',label='',icon='◫'){return '<article class="card"><div class="icon">'+icon+'</div><h3>'+title+'</h3>'+body+(action?'<button data-action="'+action+'">'+label+'</button>':'')+'</article>';}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'));
+ const plan=state.plan;
+ if(page==='historial')renderHistory();
+ if(page==='recordatorio')renderReminder();
+ if(page==='inicio'){
+  view.innerHTML='<section class="hero"><div><h1>Estudia con <em>foco.</em></h1><p>Organiza tus apuntes, practica a tu ritmo y llega al examen sabiendo qué reforzar.</p><button class="primary" data-action="saber">Preparar Saber 11° →</button></div></section><h2 class="section">Tu siguiente paso</h2><div class="grid">'+card('Saber 11°','<p>Entrena las cinco áreas del ICFES y revisa tus resultados.</p>','saber','Ver preparación','◎')+card(plan?esc(plan.subject):'Plan de estudio',plan?'<progress max="100" value="'+progress(plan.scores)+'"></progress><p>'+progress(plan.scores)+' % en prácticas registradas</p>':'<p>Convierte tus apuntes y la fecha del examen en un calendario.</p>',plan?'plan':'demo',plan?'Abrir mi plan':'Probar con Física','▤')+card('Tutor IA','<p>Pregunta por escrito, dicta tu duda o adjunta una foto del ejercicio.</p>','tutor','Abrir tutor','✦')+'</div>';
+ }
+ if(page==='inicio'){
+  const stats=activity();
+  const plans=Object.values(state.plans||{});
+  view.insertAdjacentHTML('beforeend','<h2 class="section">Mis proyectos</h2><div class="grid">'+plans.map(p=>card(esc(p.subject),'<p>'+esc(p.purpose||'Estudio')+'</p><button data-action="resume" data-id="'+esc(p.id)+'">Abrir proyecto</button>')).join('')+card('Estudiar cualquier tema','<p>Prepara una exposición, un trabajo o una evaluación.</p>','new','Crear proyecto','✦')+'</div>');
+  view.insertAdjacentHTML('beforeend','<h2 class="section">Actividad</h2><div class="grid">'+card('Racha actual','<p>'+stats.streak+' días seguidos</p>','','','◇')+card('Sesiones completadas','<p>'+stats.attempts+' intentos de práctica</p>','','','▤')+card('Laboratorio','<p>Explora una gráfica de movimiento y practica cálculo mental.</p>','lab','Abrir laboratorio','∿')+'</div>');
+ }
+ if(page==='lab')renderLab();
+ if(page==='plan'){
+  if(!plan){view.innerHTML='<h1>Plan de estudio</h1><div class="card section"><p>Crea un plan con tus apuntes o explora el ejemplo de Física.</p><button data-action="new">Nuevo plan</button><button data-action="demo">Abrir ejemplo</button></div>';return;}
+  const remaining=plan.date?Math.max(0,Math.round((Date.parse(plan.date)-Date.parse(day()))/86400000)):null;
+  view.innerHTML='<h1>'+esc(plan.subject)+'</h1><p class="section">'+esc(plan.purpose||'Estudio')+(plan.date?' · Fecha '+esc(plan.date)+' · '+remaining+' días':'')+(plan.goal?' · Meta '+esc(plan.goal):'')+'</p><progress aria-label="Progreso de práctica" max="100" value="'+progress(plan.scores)+'"></progress><div class="row section"><button data-action="mock-plan">Simulacro escrito</button><button data-action="practice">Abrir práctica</button></div><h2>Lecciones</h2><div class="stack">'+plan.topics.map((t,i)=>'<article class="card"><small>'+(remaining===null?'Lección '+(i+1):addDays(Math.floor(i*remaining/plan.topics.length)))+'</small><h3>'+esc(t.title)+'</h3><p class="lesson">'+esc(t.lesson)+'</p><button data-action="topic" data-index="'+i+'">Practicar tema</button></article>').join('')+'</div>';
+ }
+ if(page==='saber'){
+  view.innerHTML='<section class="hero"><div><h1>Rumbo al <em>Saber 11°</em></h1><p>Práctica independiente para el examen de Estado de Colombia. Escoge un área o haz un simulacro mixto.</p><button class="primary" data-action="mock-saber">Iniciar minisimulacro →</button></div></section><h2 class="section">Las cinco áreas</h2><div class="grid">'+saber.map((t,i)=>'<article class="card"><h3>'+esc(t.title)+'</h3><p>'+esc(t.lesson)+'</p><p class="muted">'+(i in state.saber.scores?Math.round(state.saber.scores[i]*100)+' % de aciertos':'Sin intentos')+'</p><button data-action="saber-topic" data-index="'+i+'">Practicar área</button></article>').join('')+'</div><p class="section"><a href="https://www.icfes.gov.co/caja-de-herramientas-saber-11/practica/" target="_blank" rel="noopener noreferrer">Cuadernillos oficiales del Icfes ↗</a></p>';
+  view.insertAdjacentHTML('beforeend','<div class="card"><h3>Plan para Saber 11°</h3><form id="saber-plan"><div class="row"><label>Fecha del examen<input type="date" name="date" min="'+day()+'" value="'+addDays(14)+'" required></label><label>Meta personal<input name="goal" placeholder="Ej. 350 / 500" maxlength="30"></label></div><button>Crear plan con las cinco áreas</button></form></div>');
+ }
+ if(page==='practica')renderPractice();
+ if(page==='tutor')renderTutor();
+ if(page==='session')renderSession();
+}
+function practiceTopic(){
+ const topics=state.plan?.topics||demo;
+ selected=Math.min(selected,topics.length-1);
+ return topics[selected];
+}
+function renderLab(){
+ const a=3+Math.floor(Math.random()*9), b=3+Math.floor(Math.random()*9);
+ view.innerHTML='<h1>Laboratorio</h1><div class="grid section"><article class="card"><h3>Movimiento rectilíneo</h3><p>Arrastra el control y observa cómo cambia la distancia recorrida en 10 s.</p><label>Velocidad <input id="speed" type="range" min="0" max="10" value="4"></label><output id="distance"></output><canvas id="graph" width="270" height="145" aria-label="Gráfica de posición contra tiempo"></canvas></article><article class="card"><h3>Cálculo mental</h3><form id="mental" data-result="'+a*b+'"><label>¿Cuánto es '+a+' × '+b+'?<input name="number" type="number" required></label><button>Comprobar</button><button type="button" data-action="lab">Otra pregunta</button></form></article></div>';
+ drawMotion();
+}
+function drawMotion(){
+ const speed=Number($('#speed').value), ctx=$('#graph').getContext('2d');
+ $('#distance').textContent=speed+' m/s · '+speed*10+' metros';
+ ctx.clearRect(0,0,270,145);ctx.strokeStyle='#82998a';ctx.beginPath();ctx.moveTo(24,9);ctx.lineTo(24,122);ctx.lineTo(244,122);ctx.stroke();
+ ctx.fillStyle='#203e36';ctx.fillText('100 m',0,10);ctx.fillText('10 s',230,138);
+ ctx.strokeStyle='#477c61';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(24,122);ctx.lineTo(244,122-speed*11);ctx.stroke();ctx.lineWidth=1;
+}
+function renderPractice(){
+ const t=practiceTopic(), plan=state.plan, topics=plan?.topics||demo;
+ const labels={quiz:'Cuestionario',cards:'Tarjetas',tf:'Verdadero o falso',gaps:'Qué reforzar',oral:'Ensayo oral',podcast:'Pódcast'};
+ let content='';
+ if(practice==='quiz'||practice==='tf')content='<p>Comprueba lo que recuerdas de este tema y revisa cada explicación al final.</p><button data-action="start-topic">Comenzar</button>';
+ if(practice==='cards'){
+  const item=t.cards[cardIndex%t.cards.length], id=selected+'-'+cardIndex%t.cards.length;
+  content='<div class="flashcard '+(revealed?'flipped':'')+'"><p><small>'+(cardIndex%t.cards.length+1)+' de '+t.cards.length+(plan?.due[id]?' · Próximo repaso '+esc(plan.due[id]):'')+'</small></p><h3>'+esc(item.q)+'</h3>'+(revealed?'<p>'+esc(item.a)+'</p><button data-action="learned">La recordé</button><button data-action="again">Repasar hoy</button>':'<button class="primary" data-action="reveal">Mostrar respuesta</button>')+'<button data-action="next-card">Siguiente</button></div>';
+ }
+ if(practice==='gaps'){
+  const weak=topics.map((item,i)=>({item,i})).filter(({i})=>!(i in (plan?.scores||{}))||plan.scores[i]<.75);
+  content=weak.length?weak.map(({item,i})=>'<p>'+esc(item.title)+' · '+(i in (plan?.scores||{})?Math.round(plan.scores[i]*100)+' % de aciertos':'Por evaluar')+' <button data-action="topic" data-index="'+i+'">Practicar</button></p>').join(''):'<p>Ya alcanzaste al menos 75 % en todos los temas practicados.</p>';
+ }
+ if(practice==='oral')content='<p>'+esc(t.cards[0].q)+'</p><form id="oral"><label>Explica con tus palabras<textarea name="question" required maxlength="5000"></textarea></label><button type="button" data-action="dictate">Dictar</button><button>'+(enabled?'Evaluar respuesta':'Comparar con el material')+'</button></form>';
+ if(practice==='podcast')content='<p>Escucha el tema y contesta una pregunta de repaso.</p><button data-action="speak">▶ Escuchar</button><button data-action="pause">Pausar / continuar</button><button data-action="stop">Detener</button><button data-action="podcast-test">Practicar el tema</button>';
+ view.innerHTML='<h1>Practicar</h1><div class="section row">'+Object.entries(labels).map(([id,label])=>'<button class="'+(id===practice?'selected':'')+'" data-action="practice-mode" data-mode="'+id+'">'+label+'</button>').join('')+'</div><label>Tema<select id="topic-select">'+topics.map((item,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+esc(item.title)+'</option>').join('')+'</select></label><article class="card"><h3>'+esc(t.title)+'</h3>'+content+(feedback?'<p class="chat">'+esc(feedback)+'</p>':'')+'</article>';
+}
+function renderReminder(){
+ const reminder=state.reminder;
+ view.innerHTML='<h1>Lección diaria</h1><div class="card section"><p>Elige una hora para repasar. Si Focux está cerrado, importa el evento recurrente en tu calendario para recibir el aviso desde allí.</p><form id="reminder"><label>Hora local <input type="time" name="time" value="'+esc(reminder?.time||'18:00')+'" required></label><button class="primary">Guardar recordatorio</button></form>'+
+ (reminder?'<p>Activo todos los días a las '+esc(reminder.time)+'.</p><button data-action="calendar">Descargar evento de calendario</button><button data-action="reminder-off">Desactivar en Focux</button>':'')+'</div>';
+}
+function checkReminder(){
+ const reminder=state.reminder;
+ if(!reminder||reminder.last===day())return;
+ const time=new Date().toTimeString().slice(0,5);
+ if(time<reminder.time)return;
+ reminder.last=day();save();
+ notice.textContent='Es hora de tu lección diaria.';
+ const b=document.createElement('button');
+ b.dataset.action='daily-lesson';b.textContent='Abrir lección';notice.append(' ',b);
+}
+function exportReminder(){
+ const time=state.reminder.time, now=new Date();
+ const start=(now.toTimeString().slice(0,5)>=time?addDays(1):day()).replaceAll('-','')+'T'+time.replace(':','')+'00';
+ const stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Focux//Estudio//ES','BEGIN:VEVENT','UID:'+state.reminder.id+'@foco.local','DTSTAMP:'+stamp,'DTSTART:'+start,'DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:Lección diaria de Focux','DESCRIPTION:Abre Focux y practica la lección de hoy.','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Hora de tu lección diaria en Focux','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+ const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='focux-leccion-diaria.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function renderTutor(){
+ view.innerHTML='<h1>Tutor IA</h1><div class="card section stack">'+(state.chat.length?state.chat.map(m=>'<div class="chat '+m.role+'">'+esc(m.text)+'</div>').join(''):'<p>Haz una pregunta sobre tus apuntes o adjunta una foto de un ejercicio.</p>')+'<form id="chat"><label>Tu pregunta<textarea required name="question" maxlength="5000" placeholder="Dame una pista para empezar…"></textarea></label><label>Foto del ejercicio<input name="file" type="file" accept=".png,.jpg,.jpeg,.webp"></label><button type="button" data-action="dictate">Dictar</button><button class="primary">Enviar</button><button type="button" data-action="clear-chat">Limpiar chat</button></form></div>';
+}
+function begin(items,kind,minutes=0,sources=[]){
+ if(kind==='saber'){
+  const seen=new Map(seenSaber().map(q=>[questionKey(q),q]));
+  for(const item of items){const k=questionKey(item.q);seen.delete(k);seen.set(k,item.q);}
+  state.saber.seen=[...seen.values()].slice(-500);
+  save();
+ }
+ clearInterval(timer);
+ const title=kind==='saber'?'Saber 11°':state.plan?.subject||'Física';
+ const planKey=kind==='saber'?'saber':state.plan?.id||'plan:'+title;
+ const mode=minutes?'Simulacro':practice==='tf'&&kind!=='saber'?'Verdadero o falso':'Cuestionario';
+ session={items,kind,sources,title,planKey,mode,scope:minutes?'mixto':items[0].topic,answers:Array(items.length).fill(null),index:0,done:false,end:minutes?Date.now()+minutes*60000:0};
+ setPage('session');
+ if(minutes)timer=setInterval(()=>{if(session.end<=Date.now())return finish();updateClock();},500);
+}
+function updateClock(){
+ const el=$('#clock');if(!el)return;
+ const left=Math.max(0,Math.ceil((session.end-Date.now())/1000));
+ el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+}
+function finish(){
+ if(session.done)return;
+ clearInterval(timer);session.done=true;
+ const scores=session.kind==='saber'?state.saber.scores:state.plan?.scores;
+ if(scores){
+  const indexes=new Set(session.items.map(q=>q.topic));
+  for(const idx of indexes){const group=session.items.map((q,i)=>[q,i]).filter(([q])=>q.topic===idx);scores[idx]=group.filter(([q,i])=>session.answers[i]===q.answer).length/group.length;}
+ }
+ const records=state.activity||={};
+ records[day()]=(records[day()]||0)+1;
+ const correct=session.items.filter((item,i)=>session.answers[i]===item.answer).length;
+ const history=state.history||=[];
+ const {title,planKey,mode,scope}=session;
+ const prior=history.find(a=>a.planKey===planKey&&a.mode===mode&&a.scope===scope);
+ const score=Math.round(correct/session.items.length*100);
+ session.result={title,planKey,mode,scope,correct,total:session.items.length,score,date:new Date().toISOString(),delta:prior?score-prior.score:null};
+ history.unshift(session.result);
+ save();
+ if(page==='session'){render();if(score>=70)celebrate();}
+}
+function trend(delta){
+ return delta===null?'Primer intento comparable':delta===0?'Mismo puntaje que el intento anterior':(delta>0?'+':'')+delta+' puntos frente al intento anterior';
+}
+function renderHistory(){
+ const rows=state.history||[];
+ view.innerHTML='<h1>Mi progreso</h1><p class="section">Cada intento queda guardado con su fecha. La comparación usa el mismo plan, modo y área.</p>'+
+ (rows.length?'<div class="card table-wrap"><table><thead><tr><th>Fecha</th><th>Práctica</th><th>Aciertos</th><th>Puntaje</th><th>Evolución</th></tr></thead><tbody>'+rows.map(a=>'<tr><td>'+new Date(a.date).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'})+'</td><td>'+esc(a.title)+' · '+esc(a.mode)+'</td><td>'+a.correct+'/'+a.total+'</td><td><strong>'+a.score+'/100</strong></td><td>'+trend(a.delta)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="card"><p>Completa una práctica para ver tu primer puntaje.</p><button data-action="practice">Practicar</button></div>');
+}
+function celebrate(){
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const burst=document.createElement('div');
+ burst.className='confetti';burst.setAttribute('aria-hidden','true');
+ for(let i=0;i<18;i++){
+  const piece=document.createElement('i');
+  const angle=i*Math.PI/9;
+  piece.style.setProperty('--x',Math.cos(angle)*(90+i*5)+'px');
+  piece.style.setProperty('--y',Math.sin(angle)*(80+i*3)+'px');
+  piece.style.setProperty('--hue',String(55+i*19));
+  burst.append(piece);
+ }
+ document.body.append(burst);
+ setTimeout(()=>burst.remove(),950);
+}
+const worked = [
+ ['Identifica el hecho observado: subieron las visitas.','Señala los dos cambios que ocurrieron a la vez: horario y temporada.','Como el informe no aísla sus efectos, conserva ambas explicaciones posibles.'],
+ ['Separa el cambio de costo del resultado sobre consumo.','Observa que el consumo se mantuvo pese a que bajó el costo.','Esa relación se llama concesión.'],
+ ['Resta 3.000 − 2.500 = 500.','Divide el aumento entre el precio inicial: 500 ÷ 2.500 = 0,20.','Multiplica por 100: el aumento fue del 20 %.'],
+ ['Llama d a la distancia e iguala los precios: 8.000 + 500d = 5.000 + 1.000d.','Resta 5.000 y 500d en ambos lados: 3.000 = 500d.','Divide por 500: d = 6 km.'],
+ ['Identifica los intereses: proteger el humedal y reducir el tiempo de viaje.','Busca una opción que evalúe ambos criterios.','Comparar rutas permite estimar los efectos para vecinos y comerciantes.'],
+ ['Identifica a quién cita cada periódico.','Comprueba qué datos respaldan cada relato.','Compara las perspectivas y las evidencias antes de concluir.'],
+ ['Identifica la variable que quieres estudiar: la luz.','Mantén constantes la especie y el riego.','Compara crecimiento entre plantas expuestas a diferente luz.'],
+ ['Localiza las gotas: se forman fuera de la lata.','El aire húmedo toca la superficie fría.','Parte del vapor pasa a líquido por condensación.'],
+ ['Identify the action: return books.','Identify the location clue: the front desk.','A library is the place where you normally return borrowed books.'],
+ ['Read the sentence before “so”: the speaker missed the bus.','Read what follows “so”: the speaker walked.','Choose the cause, rather than the result.'],
+ ['Identifica velocidad y tiempo: 6 m/s y 8 s.','Multiplica ambos: 6 × 8 = 48.','Los segundos se cancelan y quedan 48 m.'],
+ ['En MRU la velocidad es constante.','El cambio de velocidad es cero.','Al dividir cero por el intervalo, obtienes 0 m/s².'],
+ ['Parte del reposo, así que v₀ = 0.','Usa v = v₀ + at: 0 + 3 × 4.','El resultado es 12 m/s.'],
+ ['Resta velocidad final menos inicial: 10 − 20 = −10 m/s.','Divide por 5 s: −10 ÷ 5 = −2 m/s².','El signo negativo indica que la velocidad disminuye en el eje elegido.']
+];
+[...saber,...demo].flatMap(t=>t.quiz).forEach((q,i)=>{q.steps=worked[i];});
+function solution(item,answer,i){
+ const correct=answer===item.answer, status=correct?'Correcta':answer===null?'Sin responder':'Incorrecta';
+ const steps=item.steps?.length?item.steps:[...saber,...demo].flatMap(t=>t.quiz).find(q=>q.q===item.q)?.steps||[item.why];
+ return '<article class="card solution '+(correct?'right':answer===null?'blank':'wrong')+'"><small>'+status+' · Pregunta '+(i+1)+'</small><h3>'+esc(item.q)+'</h3>'+
+ '<p><strong>Tu respuesta</strong> · '+esc(item.options[answer]||'Sin responder')+'</p><p><strong>Respuesta esperada</strong> · '+esc(item.options[item.answer])+'</p>'+
+ '<h4>Cómo se resuelve</h4><ol>'+steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><p><strong>Lógica</strong> · '+esc(item.why)+'</p>'+
+ (item.source?'<p class="muted">Apunte · '+esc(item.source)+'</p>':'')+
+ (item.terms?'<h4>Palabras clave</h4><dl>'+Object.entries(item.terms).filter(([,value])=>typeof value==='string').map(([word,definition])=>'<dt>'+esc(word)+'</dt><dd>'+esc(definition)+'</dd>').join('')+'</dl>':'')+
+ '<details class="inline-tutor"><summary>Preguntar sobre esta respuesta</summary><div class="inline-log stack" role="log" aria-live="polite"></div><form id="review-chat-'+i+'" data-index="'+i+'"><label>Tu duda <input name="question" required maxlength="1000" placeholder="Ej. ¿Qué significa concesión?"></label><button class="primary">Preguntar</button></form></details></article>';
+}
+const critical=saber[0].quiz;
+critical[0].steps=['Ubica el resultado observado: después de ampliar el horario, el parque recibió más visitas.','Subraya «también»: te avisa que ocurrió otro cambio al mismo tiempo, el inicio de la temporada turística.','El texto no compara semanas equivalentes ni mide por separado el efecto de los dos cambios. Por eso no puedes saber qué tanto influyó cada uno.','La respuesta «Hay más de una explicación posible» es la única que reconoce ese límite. Las otras afirman una causa única, descartan el turismo sin datos o contradicen el aumento de visitas.'];
+critical[0].why='Que un hecho ocurra después de otro no basta para demostrar que el primero lo causó. Por ejemplo, si una tienda vende más después de ampliar el horario y al mismo tiempo empieza diciembre, ambos cambios podrían explicar el aumento.';
+critical[0].terms={'Causa':'Hecho que contribuye a producir un resultado.','Factor':'Circunstancia que puede influir en lo que observas. La temporada turística es un factor posible.','Inferencia':'Conclusión que deduces a partir de pistas. Aquí puedes inferir que hay varias explicaciones posibles.'};
+critical[1].steps=['Divide la oración en dos ideas: bajó el costo y el consumo siguió igual.','Piensa qué podría esperarse cuando algo cuesta menos: que se consuma más. La oración cuenta que eso no ocurrió.','«Aunque» reconoce un hecho que podría cambiar el resultado, pero el resultado se mantiene. Ese contraste con lo esperado se llama concesión.','Prueba con «a pesar de que bajó el costo»: el sentido se mantiene. «Porque» indicaría una causa y cambiaría ese sentido.'];
+critical[1].why='«Aunque» presenta un hecho que habría podido cambiar el resultado, pero la idea principal sigue en pie. Por ejemplo, «Aunque llovió, fuimos a jugar»: la lluvia pudo impedir el partido, pero igual fuimos.';
+critical[1].terms={'Concesión':'Relación que reconoce un obstáculo o un hecho contrario a lo esperado sin impedir el resultado principal. Ejemplo: «Aunque tenía sueño, terminé la tarea».','Causa':'Motivo que explica por qué ocurrió algo. «Falté porque estaba enfermo» presenta la causa de la ausencia.','Enumeración':'Presentación de varios elementos, como «lápiz, borrador y cuaderno».','Definición':'Explicación del significado de una palabra o concepto.','Contraste':'Diferencia entre dos ideas, resultados o situaciones.'};
+const scenarios=[
+ [
+  ['Una biblioteca amplió su horario y esa misma semana empezó a ofrecer talleres gratuitos. Subieron las visitas. ¿Qué respalda el informe?',['Cualquiera de los dos cambios pudo influir','Los talleres fueron la única causa','El horario no influyó','Las visitas disminuyeron'],0,['Identifica el resultado: subieron las visitas.','Señala los dos cambios simultáneos: horario y talleres.','Sin medirlos por separado, ambos podrían explicar parte del aumento.']],
+  ['«El sendero estaba cerrado; por lo tanto, regresamos por la carretera». ¿Qué función cumple «por lo tanto»?',['Dar un ejemplo','Indicar una consecuencia','Presentar una objeción','Enumerar lugares'],1,['Identifica el hecho inicial: el sendero estaba cerrado.','Ubica la acción que se produjo a partir de ese hecho: regresar por la carretera.','El conector une un hecho con su consecuencia.']],
+  ['Un editorial afirma que quitar los árboles de la plaza mejorará la circulación, pero omite que son la única sombra del lugar. ¿Qué supuesto hace?',['La sombra siempre mejora el tránsito','La plaza está vacía','La pérdida de sombra no pesa en la decisión','Los árboles atraen más visitantes'],2,['Identifica el beneficio que destaca el editorial: la circulación.','Ubica el efecto que dejó fuera: perder la única sombra.','Su conclusión trata ese efecto como irrelevante.']]
+ ],
+ [],
+ [
+  ['Un colegio cambiará el uso de su cancha. ¿Qué proceso permite conocer mejor el impacto para los distintos grupos?',['Decidir por sorteo','Consultar solo a los entrenadores','Pedir propuestas a estudiantes, docentes y vecinos','Copiar el horario de otro colegio'],2,['Identifica quiénes usan la cancha o se ven afectados.','Escucha a grupos con horarios y necesidades distintos.','Sus propuestas permiten comparar los efectos de cada alternativa.']],
+  ['Una ciclovía beneficia a ciclistas, pero dificulta el acceso de personas con movilidad reducida. ¿Qué medida considera ambos intereses?',['Eliminar todo acceso','Mantener la ciclovía y habilitar un punto accesible de ascenso y descenso','Ignorar los reclamos','Permitir carros en toda la ciclovía'],1,['Distingue los dos intereses: seguridad vial y accesibilidad.','Busca un lugar de ascenso y descenso que no invada el carril.','Así se sostiene la ruta de bicicletas y se ofrece acceso a quienes lo necesitan.']],
+  ['Dos encuestas sobre transporte dan resultados distintos. Una se aplicó solo en la terminal y la otra en varios barrios. ¿Qué conviene revisar primero?',['El tamaño de la letra','El clima del día','Quiénes quedaron representados en cada muestra','Cuál encuesta te gusta más'],2,['Ubica dónde se encuestó a cada grupo.','La terminal y los barrios pueden reunir personas con hábitos diferentes.','Comprueba qué grupos representa cada muestra antes de comparar conclusiones.']]
+ ],
+ [
+  ['Un estudiante compara dos aislantes térmicos. ¿Qué debe mantener igual en los dos recipientes?',['El aislante','La cantidad de agua y su temperatura inicial','La temperatura final','Solo el nombre de cada vaso'],1,['La condición que quieres comparar es el aislante.','Si los vasos parten con distinta cantidad o temperatura de agua, eso también afecta el enfriamiento.','Mantén iguales esas condiciones para atribuir la diferencia al aislante.']],
+  ['Hay gotas bajo la tapa fría de una olla. ¿Qué cambio de estado las explica?',['Fusión','Evaporación','Condensación','Solidificación'],2,['El agua caliente produce vapor.','El vapor se enfría al tocar la tapa.','Al pasar de gas a líquido, forma gotas. Ese cambio se llama condensación.']],
+  ['En un estanque se reduce la población de insectos que comen algas. Si lo demás permanece igual, ¿qué cambio inicial es razonable esperar?',['Menos algas por mayor consumo','Más algas por menor consumo','Desaparición inmediata del agua','Más insectos sin motivo'],1,['Identifica quién consume a quién: los insectos comen algas.','Si hay menos insectos, se comen menos algas.','Con menos consumo y las demás condiciones iguales, pueden acumularse más algas.']]
+ ],
+ [
+  ['Notice: “Keep the door closed while the air conditioning is on.” What should visitors do?',['Turn off the lights','Close the door','Open every window','Repair the air conditioner'],1,['«Keep» pide mantener una condición.','«The door closed» indica cuál: la puerta debe estar cerrada.','«While» indica cuándo aplica: mientras el aire esté encendido.']],
+  ['“I brought an umbrella because the forecast said it might rain.” Why did the speaker bring an umbrella?',['It might rain','The umbrella was broken','The forecast was sunny','They wanted to run'],0,['Localiza «because», que introduce una razón.','La razón viene después: «it might rain».','«Might» expresa posibilidad, así que podía llover.']],
+  ['Notice: “Tickets must be shown before boarding.” Where would you most likely see it?',['In a kitchen','At a bus terminal','In a classroom','At a swimming pool'],1,['«Tickets» significa boletos.','«Boarding» es subir a un vehículo para viajar.','El lugar compatible con revisar boletos antes de subir es una terminal.']]
+ ]
+];
+for (const base of [200,300,400,500]) for (const rate of [10,15,20,25,30]) {
+ const discount=base*rate/100, final=base-discount;
+ scenarios[1].push([
+  'Un almacén vende una mochila a $'+base+' mil y aplica un descuento del '+rate+' %. ¿Cuánto se paga en miles de pesos?',
+  [String(discount),String(final),String(base+discount),String(final-5)],1,
+  ['El precio de referencia es '+base+' mil pesos. El '+rate+' % significa '+rate+' de cada 100.',
+   'Calcula cuánto se resta: '+base+' × '+rate+' ÷ 100 = '+discount+' mil pesos.',
+   'Resta el descuento al precio original: '+base+' − '+discount+' = '+final+' mil pesos.',
+   'Comprueba que descuento más precio final devuelve el original: '+discount+' + '+final+' = '+base+'.']
+ ]);
+}
+for(const [distance,minutes] of [[8,20],[12,30],[15,45],[18,30],[20,40],[24,45]]) {
+ const speed=distance*60/minutes;
+ scenarios[1].push([
+  'Una ciclista recorre '+distance+' kilómetros en '+minutes+' minutos a ritmo constante. ¿Cuál es su velocidad en km/h?',
+  [String(speed),String(speed*2),String(speed+5),String(speed-5)],0,
+  ['La velocidad relaciona distancia y tiempo. Para expresarla en km/h, el tiempo debe estar en horas.',
+   'Como una hora tiene 60 minutos, '+minutes+' minutos equivalen a '+minutes+'/60 horas.',
+   'Divide la distancia entre ese tiempo: '+distance+' ÷ ('+minutes+'/60) = '+speed+' km/h.',
+   'Comprueba multiplicando '+speed+' km/h por '+minutes+'/60 h: recuperas los '+distance+' km.']
+ ]);
+}
+const localSaber=saber.map((area,i)=>[...area.quiz,...scenarios[i].map(([q,options,answer,steps])=>({q,options,answer,steps,why:steps[steps.length-1]}))]);
+const questionKey=q=>q.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
+const seenSaber=()=>state.saber.seen||=[];
+function rotateSaber(area,count){
+ const history=seenSaber().map(questionKey);
+ const unused=localSaber[area].filter(item=>!history.includes(questionKey(item.q)));
+ const used=localSaber[area].filter(item=>history.includes(questionKey(item.q)));
+ used.sort((a,b)=>history.indexOf(questionKey(a.q))-history.indexOf(questionKey(b.q)));
+ return unused.concat(used).slice(0,count).map(item=>{
+  const order=item.options.map((_,index)=>index);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  return {...item,topic:area,options:order.map(index=>item.options[index]),answer:order.indexOf(item.answer)};
+ });
+}
+async function startSaber(areas,minutes,button){
+ if(saberOnline) {
+  await run(async()=>{
+   try {
+    const data=await api('saber',JSON.stringify({areas,seen:seenSaber().slice(-100)}));
+    const list=data?.items, keys=new Set(seenSaber().map(questionKey));
+    if(!Array.isArray(list)||!list.length)throw new Error('No llegaron preguntas válidas.');
+    for(const item of list) {
+     if(!areas.includes(item.topic)||typeof item.q!=='string'||keys.has(questionKey(item.q)))throw new Error('Se detectaron preguntas repetidas o fuera del área.');
+     keys.add(questionKey(item.q));
+    }
+    if(areas.some(area=>list.filter(item=>item.topic===area).length!==2))throw new Error('El simulacro quedó incompleto.');
+    begin(list,'saber',minutes,data.sources||[]);
+   } catch(error) {
+    begin(areas.flatMap(area=>rotateSaber(area,2)),'saber',minutes);
+    session.sourceStatus='La búsqueda no estuvo disponible. Esta sesión usa el banco local.';
+    render();
+   }
+  },notice,button);
+ } else {
+  begin(areas.flatMap(area=>rotateSaber(area,2)),'saber',minutes);
+ }
+}
+
+function simplerAnswer(item,question){
+ const normalize=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const query=normalize(question);
+ const words=value=>normalize(value).replace(/[^a-z0-9]+/g,' ').trim();
+ const matches=Object.entries(item.terms||{}).filter(([word])=>words(word)&&(' '+words(query)+' ').includes(' '+words(word)+' '));
+ if(matches.length)return matches.map(([word,definition])=>word+': '+definition).join('\n\n')+'\n\nEn esta pregunta: '+item.why;
+ const step=query.match(/paso\s*(\d+)/);
+ if(step&&item.steps?.[Number(step[1])-1])return item.steps[Number(step[1])-1]+'\n\nLa idea clave: '+item.why;
+ if(/significa|definicion|que es/.test(query)&&item.terms)return 'Estas son las palabras que podemos aclarar en este ejercicio:\n'+Object.entries(item.terms).filter(([,value])=>typeof value==='string').map(([word,definition])=>word+': '+definition).join('\n');
+ const steps=item.steps?.length?item.steps:[item.why];
+ const choice=query.match(/(?:opcion|alternativa|respuesta)\s+([a-d])\b/);
+ const index=choice?choice[1].charCodeAt(0)-97:-1;
+ const alternate=index>=0&&index!==item.answer&&item.options[index]
+  ?'Tu alternativa\n«'+item.options[index]+'». Compárala con lo que se obtiene en el procedimiento.'
+  :'';
+ const focus=/(porcent|descuento|%)/i.test(item.q)&&/porcent|divid|entre 100|descuento/.test(query)
+  ?'Un porcentaje es una cantidad por cada 100. Por ejemplo, 20 % equivale a 20 ÷ 100 = 0,20. Por eso, multiplicar por 0,20 calcula esa parte del valor de referencia.'
+  :'';
+ return [focus,alternate,'1. Qué pide el ejercicio\n'+item.q,
+  '2. Cómo se llega al resultado\n'+steps.map((value,i)=>(i+1)+') '+value).join('\n'),
+  '3. Cómo comprobarlo\nCompara el resultado de los pasos con «'+item.options[item.answer]+'».'].filter(Boolean).join('\n\n');
+}
+async function reviewChat(form,question){
+ const current=session, i=Number(form.dataset.index), item=current?.items[i];
+ if(!current?.done||!item||!question)return;
+ const history=(current.chats||={})[i]||=[];
+ const log=form.previousElementSibling;
+ const button=form.querySelector('button');
+ const append=(role,message)=>{
+  const el=document.createElement('p');el.className='chat '+role;el.textContent=message;log.append(el);
+ };
+ history.push({role:'user',message:question});append('user',question);
+ form.reset();button.disabled=true;
+ try{
+  const answer=reviewOnline?await api('review',JSON.stringify({item,selected:item.options[current.answers[i]],history:history.slice(-8)})):simplerAnswer(item,question);
+  history.push({role:'assistant',message:answer});append('assistant',answer);
+ }catch(error){append('assistant',simplerAnswer(item,question)+'\n\nTutor en línea: '+error.message);}
+ finally{button.disabled=false;}
+}
+function sessionSources(s){
+ const links=(s.sources||[]).filter(source=>/^https:\/\//.test(source.url));
+ return (s.sourceStatus?'<p class="muted">'+esc(s.sourceStatus)+'</p>':'')+
+  (links.length?'<p class="muted">Fuentes de referencia · '+links.map(source=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(source.url)+'">'+esc(source.title)+'</a>').join(' · ')+'</p>':'');
+}
+function renderSession(){
+ const s=session,q=s.items[s.index];
+ if(s.done){
+  const {score,correct,total,delta}=s.result;
+  view.innerHTML='<h1>Resultados</h1><section class="card section score"><div><strong>'+score+'<small>/100</small></strong><p>'+correct+' de '+total+' aciertos</p></div><div><p>'+trend(delta)+'</p><button data-action="history">Ver mi progreso</button></div></section><h2>Revisión de respuestas</h2>'+sessionSources(s)+'<div class="stack">'+s.items.map((item,i)=>solution(item,s.answers[i],i)).join('')+'</div><button class="section" data-action="'+(s.kind==='saber'?'saber':'practica')+'">Volver a practicar</button>';return;
+ }
+ view.innerHTML='<h1>'+ (s.kind==='saber'?'Práctica Saber 11°':'Práctica guiada')+'</h1><p class="section">Pregunta '+(s.index+1)+' de '+s.items.length+(s.end?' · Tiempo <strong id="clock"></strong>':'')+'</p><div class="card"><h3>'+esc(q.q)+'</h3><div class="stack">'+q.options.map((o,i)=>'<button aria-pressed="'+(s.answers[s.index]===i)+'" class="'+(s.answers[s.index]===i?'selected':'')+'" data-action="answer" data-index="'+i+'">'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>').join('')+'</div><div class="row section"><button data-action="prev" '+(!s.index?'disabled':'')+'>Anterior</button>'+(s.index+1<s.items.length?'<button data-action="next">Siguiente</button>':'<button class="primary" data-action="finish">Calificar</button>')+'</div></div>';
+ view.insertAdjacentHTML('beforeend',sessionSources(s));
+ if(s.end)updateClock();
+}
+async function api(mode,text,file){
+ if(!enabled&&!(mode==='saber'&&saberOnline)&&!(mode==='review'&&reviewOnline))throw new Error('Activa OPENAI_API_KEY en el servidor para usar esta función.');
+ const res=await fetch(new URL('api/study',location.href),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,text,file})});
+ const data=await res.json();
+ if(!res.ok)throw new Error(data.error);
+ return data.answer;
+}
+function validTopics(raw){
+ const list=JSON.parse(raw).topics;
+ const str=x=>typeof x==='string'&&x.trim();
+ if(!Array.isArray(list)||!list.length||list.length>8||!list.every(t=>t&&str(t.title)&&str(t.lesson)&&Array.isArray(t.cards)&&t.cards.length&&t.cards.length<=8&&t.cards.every(c=>c&&str(c.q)&&str(c.a))&&Array.isArray(t.quiz)&&t.quiz.length&&t.quiz.length<=8&&t.quiz.every(q=>q&&str(q.q)&&str(q.why)&&Array.isArray(q.steps)&&q.steps.length>=2&&q.steps.length<=5&&q.steps.every(str)&&Array.isArray(q.options)&&q.options.length===4&&q.options.every(str)&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<4)))throw new Error('El plan generado quedó incompleto. Intenta de nuevo.');
+ return list;
+}
+function toData(file){
+ if(file.size>7*1024*1024)throw new Error('El archivo supera 7 MB.');
+ return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:file.name,data:r.result});r.onerror=()=>reject(new Error('No se pudo leer el archivo.'));r.readAsDataURL(file);});
+}
+const summarize = p=>p?JSON.stringify({subject:p.subject,notes:p.notes.slice(0,22000),topics:p.topics.map(t=>({title:t.title,lesson:t.lesson})).slice(0,8)}).slice(0,26000):'';
+async function run(task,status=notice,button){
+ if(busy)return;
+ busy=true;if(button)button.disabled=true;status.textContent='Procesando…';
+ try{await task();status.textContent='';}catch(e){status.textContent=e.message;}finally{busy=false;if(button)button.disabled=false;}
+}
+function openNew(){$('#formStatus').textContent='';editor.showModal();}
+function flat(topics){return topics.flatMap((t,i)=>t.quiz.map(q=>({...q,topic:i})));}
+function dictate(){
+ const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Rec){notice.textContent='Tu navegador no admite dictado en esta página.';return;}
+ const recognition=new Rec();recognition.lang='es-CO';
+ const target=$('textarea[name=question]');
+ recognition.onresult=e=>{target.value+=(target.value?' ':'')+e.results[0][0].transcript;};
+ recognition.onerror=()=>{notice.textContent='No se pudo iniciar el dictado. Revisa el permiso del micrófono.';};
+ recognition.start();
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.page)return setPage(b.dataset.page);
+ if(b.id==='new'||b.dataset.action==='new')return openNew();
+ if(b.classList.contains('close'))return editor.close();
+ const i=Number(b.dataset.index), action=b.dataset.action;
+ switch(action){
+ case 'plan': case 'saber': case 'tutor': case 'lab':setPage(action);break;
+ case 'history':setPage('historial');break;
+ case 'resume':if(state.plans?.[b.dataset.id])activatePlan(state.plans[b.dataset.id]);break;
+ case 'calendar':exportReminder();break;
+ case 'reminder-off':delete state.reminder;save();render();break;
+ case 'daily-lesson':{
+  const p=state.plan;
+  const elapsed=p?.created?Math.max(0,Math.floor((Date.now()-p.created)/86400000)):0;
+  selected=elapsed%(p?.topics.length||demo.length);cardIndex=0;revealed=false;practice='cards';setPage('practica');break;
+ }
+ case 'practice':setPage('practica');break;
+ case 'demo':
+  activatePlan(makePlan('Física',addDays(6),'',demo));break;
+ case 'topic':selected=i;practice='quiz';revealed=false;cardIndex=0;setPage('practica');break;
+ case 'mock-saber':await startSaber([0,1,2,3,4],15,b);break;
+ case 'mock-plan':begin(flat(state.plan.topics),'plan',Math.max(5,state.plan.topics.length*3));break;
+ case 'saber-topic':await startSaber([i],0,b);break;
+ case 'practice-mode':practice=b.dataset.mode;revealed=false;feedback='';render();break;
+ case 'start-topic':{
+  let qs=practiceTopic().quiz.map(q=>({...q,topic:selected}));
+  if(practice==='tf')qs=qs.map((q,j)=>{const isTrue=j%2===0;return {...q,q:q.q+' La respuesta es «'+q.options[(q.answer+(isTrue?0:1))%q.options.length]+'».',options:['Verdadero','Falso'],answer:isTrue?0:1};});
+  begin(qs,'plan');break;
+ }
+ case 'reveal':revealed=true;render();break;
+ case 'again':
+ case 'learned':if(state.plan){state.plan.due[selected+'-'+cardIndex%practiceTopic().cards.length]=addDays(action==='learned'?1:0);save();}
+ case 'next-card':cardIndex++;revealed=false;render();break;
+ case 'answer':session.answers[session.index]=i;render();break;
+ case 'prev':session.index--;render();break;
+ case 'next':session.index++;render();break;
+ case 'finish':finish();break;
+ case 'explain':previewTopic=session.items[i];setPage('tutor');$('textarea[name=question]').value='Explícame esta pregunta con una pista y después muéstrame cómo llegar a la respuesta. '+previewTopic.q+' '+previewTopic.options.join(' / ');break;
+ case 'dictate':dictate();break;
+ case 'clear-chat':state.chat=[];previewTopic=null;save();render();break;
+ case 'stop':window.speechSynthesis?.cancel();break;
+ case 'pause':if(window.speechSynthesis?.paused)window.speechSynthesis.resume();else window.speechSynthesis?.pause();break;
+ case 'podcast-test':window.speechSynthesis?.cancel();practice='quiz';feedback='';render();break;
+ case 'speak':await run(async()=>{
+  if(!window.speechSynthesis)throw new Error('Tu navegador no admite lectura en voz alta.');
+  const t=practiceTopic();
+  const script=enabled?await api('podcast',t.title+'\n'+t.lesson):'Hoy repasamos '+t.title+'. '+t.lesson+' Ahora intenta responder con tus palabras. '+t.cards[0].q+' Haz una pausa antes de escuchar la respuesta. '+t.cards[0].a;
+  const u=new SpeechSynthesisUtterance(script);u.lang='es-CO';window.speechSynthesis.cancel();window.speechSynthesis.speak(u);feedback=script;render();
+ },notice,b);break;
+ }
+});
+document.addEventListener('change',e=>{if(e.target.id==='topic-select'){selected=Number(e.target.value);cardIndex=0;revealed=false;feedback='';render();}});
+document.addEventListener('input',e=>{if(e.target.id==='speed')drawMotion();});
+document.addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.target, data=new FormData(f), b=e.submitter;
+ if(f.id.startsWith('review-chat-'))return reviewChat(f,data.get('question').trim());
+ if(f.id==='reminder'){
+  const time=data.get('time');
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return;
+  state.reminder={time,id:state.reminder?.id||crypto.randomUUID()};save();render();checkReminder();
+ }
+ if(f.id==='saber-plan'){
+  const date=data.get('date');
+  if(date<day())return;
+  activatePlan(makePlan('Saber 11°',date,data.get('goal').trim(),saber,'','Evaluación'));
+ }
+ if(f.id==='mental')notice.textContent=Number(data.get('number'))===Number(f.dataset.result)?'¡Correcto!':'Inténtalo de nuevo.';
+ if(f.id==='create'){
+  await run(async()=>{
+   const subject=data.get('subject').trim(), date=data.get('date'), goal=data.get('goal').trim(), purpose=data.get('purpose');
+   let notes=data.get('notes').trim(), file;
+   const upload=data.get('file');
+   if(!subject||(date&&date<day()))throw new Error('Escribe un tema y elige una fecha desde hoy si tienes una entrega.');
+   if(upload.size){
+    if(/\.(txt|md)$/i.test(upload.name)){if(upload.size>160000)throw new Error('El archivo de texto es demasiado grande.');notes=(notes+'\n'+await upload.text()).trim();}
+    else file=await toData(upload);
+   }
+   if(!notes&&!file)throw new Error('Pega tus apuntes o adjunta un archivo.');
+   if(notes.length>40000)throw new Error('Usa hasta 40.000 caracteres de apuntes.');
+   if(file&&!enabled)throw new Error('Para leer PDF o fotos necesitas OpenAI. También puedes pegar el texto o importar un TXT.');
+   const topics=enabled?validTopics(await api('plan',JSON.stringify({subject,date,goal,notes,purpose}),file)):localTopics(notes);
+   const plan=makePlan(subject,date,goal,topics,notes,purpose);
+   f.reset();editor.close();activatePlan(plan);
+  },$('#formStatus'),b);
+ }
+ if(f.id==='chat')await run(async()=>{
+  const question=data.get('question').trim(), upload=data.get('file');
+  if(!question)throw new Error('Escribe una pregunta.');
+  const previous=JSON.stringify(state.chat.slice(-6)).slice(-10000);
+  const answer=await api('tutor','Contexto del plan: '+summarize(state.plan)+'\nHistorial: '+previous+'\nPregunta: '+question,upload.size?await toData(upload):undefined);
+  state.chat.push({role:'user',text:question},{role:'assistant',text:answer});state.chat=state.chat.slice(-30);save();if(page==='tutor')render();
+ },notice,b);
+ if(f.id==='oral')await run(async()=>{
+  const answer=data.get('question').trim();
+  if(!answer)throw new Error('Escribe o dicta tu respuesta.');
+  const c=practiceTopic().cards[0];
+  feedback=enabled?await api('oral',JSON.stringify({question:c.q,correct:c.a,answer})):'Tu explicación: '+answer+'\n\nMaterial de referencia: '+c.a+'\n\nComprueba si cubriste la idea principal y si podrías dar un ejemplo.';
+  if(page==='practica')render();
+ },notice,b);
+});
+const nav = document.createElement('button');
+nav.dataset.page='saber';nav.innerHTML='◎ <span>Saber 11°</span>';
+$('nav').insertBefore(nav,$('nav button[data-page=tutor]'));
+for(const [id,label] of [['historial','Mi progreso'],['recordatorio','Lección diaria']]){
+ const link=document.createElement('button');link.dataset.page=id;link.textContent=label;$('nav').append(link);
+}
+$('input[name=date]').min=day();
+if(state.plan&&!state.plan.id){state.plan.id=crypto.randomUUID();(state.plans||={})[state.plan.id]=state.plan;save();}
+else if(state.plan)(state.plans||={})[state.plan.id]=state.plan;
+render();
+
+if(location.protocol==='http:'||location.protocol==='https:'){
+ try{
+  const res=await fetch(new URL('api/health',location.href));
+  if(res.ok){const status=await res.json();enabled=status.openai===true;saberOnline=status.saber===true;reviewOnline=status.review===true;}
+ }catch{}
+}
+$('#provider').textContent=saberOnline?'Búsqueda de Google disponible':enabled?'OpenAI disponible':'Modo de práctica local';
+render();
+checkReminder();
+setInterval(checkReminder,30000);
+</script></body></html>
