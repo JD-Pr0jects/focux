@@ -110,6 +110,8 @@ function render(){
  }
  if(page==='saber'){
   view.innerHTML='<section class="hero"><div><h1>Rumbo al <em>Saber 11°</em></h1><p>Práctica independiente para el examen de Estado de Colombia. Escoge un área o haz un simulacro mixto.</p><button class="primary" data-action="mock-saber">Iniciar minisimulacro →</button></div></section><h2 class="section">Las cinco áreas</h2><div class="grid">'+saber.map((t,i)=>'<article class="card"><h3>'+esc(t.title)+'</h3><p>'+esc(t.lesson)+'</p><p class="muted">'+(i in state.saber.scores?Math.round(state.saber.scores[i]*100)+' % de aciertos':'Sin intentos')+'</p><button data-action="saber-topic" data-index="'+i+'">Practicar área</button></article>').join('')+'</div><p class="section"><a href="https://www.icfes.gov.co/caja-de-herramientas-saber-11/practica/" target="_blank" rel="noopener noreferrer">Cuadernillos oficiales del Icfes ↗</a></p>';
+  view.insertAdjacentHTML('afterbegin','<section class="card"><h2>Dificultad</h2><div class="row">'+Object.entries(levels).map(([id,[label]])=>'<button data-action="saber-level" data-level="'+id+'" aria-pressed="'+(id===difficulty)+'" class="'+(id===difficulty?'selected':'')+'">'+label+'</button>').join('')+'</div><p class="muted">'+levels[difficulty][1]+'</p></section>');
+  view.insertAdjacentHTML('beforeend',aiSettings());
   view.insertAdjacentHTML('beforeend','<div class="card"><h3>Plan para Saber 11°</h3><form id="saber-plan"><div class="row"><label>Fecha del examen<input type="date" name="date" min="'+day()+'" value="'+addDays(14)+'" required></label><label>Meta personal<input name="goal" placeholder="Ej. 350 / 500" maxlength="30"></label></div><button>Crear plan con las cinco áreas</button></form></div>');
  }
  if(page==='practica')renderPractice();
@@ -365,13 +367,124 @@ for (const [area, entries] of extraSaber.entries()) {
  scenarios[area].unshift(...questions);
 }
 
-const localSaber=saber.map((area,i)=>[...area.quiz,...scenarios[i].map(([q,options,answer,steps])=>({q,options,answer,steps,why:steps[steps.length-1]}))]);
+
+const levels = {
+ prueba: ['Prueba','Preguntas sencillas de una sola idea o un cálculo directo.'],
+ semi: ['Semirrealista','Situaciones tipo Saber 11 con interpretación y aplicación.'],
+ real: ['Realista','Casos con varios datos, distractores plausibles y razonamiento de varios pasos.']
+};
+let difficulty=levels[state.saber.difficulty]?state.saber.difficulty:'prueba';
+let geminiKey='';
+const realistic = [
+ [
+ ['Una columna afirma que prestar bicicletas redujo los trancones porque aumentaron los viajes en bici. El informe citado solo cuenta préstamos en fines de semana y nunca mide el tráfico. ¿Qué supuesto necesita la columna?', 'Que una parte relevante de los préstamos sustituyó viajes en carro en los momentos de congestión', 'Que los préstamos aumentaron los fines de semana', 'Que el informe abarcó todos los días', 'Que usar bicicleta exige una licencia', ['Distingue los préstamos, que sí se midieron, de la congestión, que no se midió.','Para ligar ambos hechos, algunos préstamos tendrían que sustituir viajes en carro relevantes para el tráfico.']],
+ ['Dos textos apoyan ampliar una biblioteca. Uno cita filas de estudiantes, el otro señala que los barrios periféricos carecen de transporte hacia ella. ¿Qué diferencia hay en sus argumentos?', 'El primero se centra en la demanda existente y el segundo introduce la barrera de acceso', 'Ambos sostienen que el transporte ya es suficiente', 'El segundo demuestra que las filas no existen', 'El primero propone cerrar la biblioteca', ['Las filas muestran usuarios que ya llegan.','El segundo texto llama la atención sobre quiénes no pueden llegar fácilmente.']]
+ ],
+ [
+ ['Un comercio vendió 80 bicicletas en abril y 100 en mayo. En abril, 30 % fueron eléctricas. En mayo, 28 % fueron eléctricas. ¿Qué pasó con las ventas eléctricas?', 'Aumentaron en 4', 'Disminuyeron en 2', 'Aumentaron en 20', 'Disminuyeron en 4', ['El porcentaje se aplica al total de cada mes.','Abril: 80 × 0,30 = 24. Mayo: 100 × 0,28 = 28.','La diferencia es 28 − 24 = 4 bicicletas, aunque su proporción bajó.']],
+ ['Un tanque tenía 240 L. Se pierde un cuarto del agua inicial y después se agregan 30 L. ¿Qué porcentaje del volumen inicial queda?', '87,5 %', '75 %', '90 %', '112,5 %', ['Se pierden 240 ÷ 4 = 60 L.','Quedan 240 − 60 + 30 = 210 L.','Compara con los 240 L iniciales: 210 ÷ 240 × 100 = 87,5 %.']],
+ ['El plan A cobra $12.000 fijos más $800 por viaje. El plan B cobra $6.000 fijos más $1.300 por viaje. ¿Desde cuántos viajes el plan A es estrictamente más barato?', '13', '12', '11', '15', ['Iguala los costos: 12.000 + 800v = 6.000 + 1.300v.','Despeja: 6.000 = 500v y v = 12.','En 12 cuestan igual. A aumenta menos por viaje, así que gana desde 13.']]
+ ],
+ [
+ ['Un municipio propone peajes urbanos. En el centro bajaría el tráfico, pero trabajadores nocturnos de la periferia dependen del carro porque a esa hora no hay buses. ¿Qué alternativa responde mejor a ambos efectos?', 'Combinar el peaje con transporte nocturno y revisar el impacto por zona', 'Aplicar el mismo cobro sin medir sus efectos', 'Medir exclusivamente los ingresos del peaje', 'Aumentar el cobro en la periferia por salir más temprano', ['Identifica el beneficio buscado y el grupo que enfrenta una barrera de transporte.','Una alternativa de transporte permite reducir el efecto desigual sin perder el objetivo de movilidad.']],
+ ['Una encuesta de internet indica que la mayoría apoya cerrar una vía. El formulario se difundió solo entre residentes de la vía; los comerciantes que reciben mercancía desde otros barrios quedaron fuera. ¿Qué falla debe corregirse primero?', 'Incluir a los distintos grupos afectados antes de generalizar', 'Pedir a los mismos residentes que respondan dos veces', 'Cambiar la escala sin ampliar la muestra', 'Elaborar conclusiones antes de consultar a más personas', ['La difusión del formulario determina quién puede participar.','La conclusión se refiere a una población más amplia que la muestra encuestada.']]
+ ],
+ [
+ ['Dos bandejas con plantas tienen el mismo riego. La bandeja con más luz recibe también más fertilizante y crece más. ¿Qué comparación adicional permite evaluar el efecto de la luz?', 'Dos bandejas con igual fertilizante y distinto nivel de luz', 'Dos bandejas con distinta luz y distinta semilla', 'Una bandeja con luz y otra sin agua', 'Volver a comparar las mismas bandejas sin ajustar nada', ['Luz y fertilizante cambiaron a la vez.','Para atribuir un efecto a la luz, cambia solo la luz y mide el crecimiento bajo el mismo riego y fertilizante.']],
+ ['Una laguna recibe fertilizante del campo. Suben las algas, cae el oxígeno nocturno y mueren peces. ¿Qué medición adicional apoya mejor la hipótesis de que la falta de oxígeno explica la muerte?', 'Comparar oxígeno disuelto y supervivencia al amanecer en zonas con distinta cantidad de algas', 'Contar nubes durante el mediodía', 'Registrar exclusivamente la profundidad máxima', 'Medir el tamaño de las redes de pesca', ['La hipótesis conecta oxígeno y supervivencia, así que ambas variables deben medirse.','El horario importa: la disminución se observó de noche y puede detectarse al amanecer.']]
+ ],
+ [
+ ['“At first, Maya opposed the after-school club because it ended late. Once a neighbour offered her a lift, she signed up and persuaded her brother to join.” What made Maya change her mind?', 'A practical problem was solved', 'The club changed its activity', 'Her brother refused to go', 'She decided that it should finish later', ['Maya opposed the club because of its late finish.','The lift solved the transport problem; her change comes after that offer.']],
+ ['“Though the guidebook calls the trail easy, hikers should bring extra water: there is no shade for the final three kilometres.” Why does the author mention the guidebook?', 'To contrast the general rating with a specific precaution', 'To advertise the most recent edition', 'To say the final kilometres are shaded', 'To claim that the trail should be closed', ['“Though” introduces a contrast.','The author accepts the general description while adding a precaution driven by the lack of shade.']]
+ ]
+].map(area=>area.map(([q,answer,a,b,c,steps])=>({q,options:[answer,a,b,c],answer:0,steps,why:steps.at(-1)})));
+
+function aiSettings(){
+ return '<details class="card section"><summary>Gemini y Google Search</summary><form id="gemini-settings"><label>Clave personal de Gemini<input type="password" name="key" autocomplete="off" required></label><p>Si activas Gemini, tus dudas y los datos de la práctica se envían a Google. La clave se usa solo mientras esta página siga abierta.</p><button>Activar Gemini</button><button type="button" data-action="gemini-off">Desconectar</button> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Obtener clave</a></form><p role="status">'+(geminiKey?'Gemini conectado para esta sesión.':'Práctica local')+'</p></details>';
+}
+async function browserGemini(prompt, search=false, key=geminiKey){
+ const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+  method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+  body:JSON.stringify({contents:[{parts:[{text:prompt}]}],...(search?{tools:[{google_search:{}}]}:{})}),
+  signal:AbortSignal.timeout(55000)
+ });
+ if(!response.ok)throw new Error('Gemini devolvió un error ('+response.status+').');
+ const result=(await response.json()).candidates?.[0];
+ const text=result?.content?.parts?.filter(part=>!part.thought).map(part=>part.text||'').join('').trim();
+ if(!text)throw new Error('Gemini no devolvió una respuesta.');
+ if(!search)return text;
+ const sources=(result.groundingMetadata?.groundingChunks||[]).map(item=>item.web)
+  .filter(item=>item?.uri?.startsWith('https://')&&item.title).slice(0,6).map(item=>({url:item.uri,title:item.title}));
+ if(!sources.length)throw new Error('Google Search no devolvió fuentes.');
+ return {...JSON.parse(text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/gi,'')),sources};
+}
+
+
+const moreRealistic=[
+ [
+  ['Un anuncio asegura que el colegio redujo su consumo de agua un 20 %. El informe indica que se comparó un mes de clases con otro que incluyó dos semanas de vacaciones. ¿Qué detalle es indispensable para evaluar si cambió el hábito de consumo?', 'El consumo por día de ocupación y el número de personas presentes', 'La fecha en que se imprimió el anuncio', 'El promedio de lluvia de todo el país', 'El número de páginas del informe','Un total mensual puede bajar si el edificio se usó menos.','Normaliza por ocupación para separar el efecto de la asistencia del de los hábitos.'],
+  ['Un texto dice que entregar libros mejora la lectura. Otro acepta que los libros son necesarios, pero observa que en algunos hogares no hay tiempo para leer. ¿Cómo se relacionan?', 'El segundo señala una condición adicional para que el recurso sea útil', 'El segundo niega que los libros sirvan para leer', 'Ambos atribuyen la mejora exclusivamente al tiempo', 'El segundo mide cuántos libros se entregaron','Identifica el recurso que propone el primero.','El segundo introduce una barrera de uso que sigue existiendo aunque el recurso esté disponible.']
+ ],
+ [
+  ['Una cooperativa vende 120 almuerzos a $15.000. Si aumenta el precio un 10 % y vende un 15 % menos, ¿cómo cambia el ingreso total?', 'Disminuye 6,5 %', 'Disminuye 5 %', 'Aumenta 6,5 %', 'Aumenta 5 %','El precio queda en 1,10 veces el anterior y la cantidad en 0,85 veces.','El ingreso queda en 1,10 × 0,85 = 0,935 del original, una caída de 6,5 %.']
+ ],
+ [
+  ['Una alcaldía instala cámaras en un corredor. Baja la incidencia allí, pero sube en calles vecinas. ¿Cómo evaluar si mejoró la seguridad del sector?', 'Comparar el total de incidentes en el corredor y calles vecinas antes y después', 'Medir solo la caída donde se instalaron las cámaras', 'Contar las cámaras que se compraron', 'Comparar únicamente la iluminación de quienes viven más lejos','Una parte del cambio puede ser desplazamiento de incidentes.','Para medir el resultado del sector, incluye las calles que pudieron recibir ese desplazamiento.'],
+  ['Un puente reduciría el tiempo de viaje, pero durante la obra interrumpiría el acceso a una escuela. ¿Cuál propuesta considera los dos plazos?', 'Comparar el ahorro futuro y habilitar un acceso seguro durante la obra', 'Evaluar solo el tiempo posterior a la obra', 'Usar el tiempo actual para descartar cualquier cambio', 'Interrumpir el acceso y evaluar después de terminar','Separa el impacto temporal de la ventaja permanente.','La alternativa correcta permite medir el beneficio futuro y mitigar la barrera inmediata.']
+ ],
+ [
+  ['Un estudiante mide la temperatura en dos patios durante tres días. El patio con sombra siempre es más fresco, pero también recibe más viento. ¿Cuál conclusión permiten los datos?', 'Las mediciones muestran una diferencia, pero no permiten separar el efecto de la sombra del viento', 'La sombra explica por sí sola toda la diferencia', 'El viento no afecta la temperatura', 'Tres mediciones demuestran que ambos patios son iguales','Identifica el resultado que sí se midió: la diferencia de temperatura.','Con dos condiciones distintas a la vez, la evidencia no aísla el efecto de una sola.'],
+  ['Un hospital cambia el jabón y aumenta la frecuencia de lavado. Las infecciones disminuyen. ¿Qué comparación ayudaría a estimar específicamente el efecto de la frecuencia?', 'Comparar dos grupos con el mismo jabón y distinta frecuencia de lavado', 'Comparar dos jabones manteniendo fija la frecuencia', 'Comparar el número de lavamanos en edificios diferentes', 'Comparar grupos que cambien jabón y frecuencia en direcciones opuestas','Identifica la variable que quieres estimar.','Usa el mismo jabón en ambos grupos y modifica únicamente la frecuencia.']
+ ],
+ [
+  ['“The first workshop was free, which attracted many visitors. Few returned, however, because the later sessions clashed with their work schedules.” Which change would address the main problem?', 'Offer later sessions at different times', 'Charge more for the first session', 'Advertise only to current attendees', 'Reduce the number of free places','Localiza el problema: la gente sí asistió al inicio, pero no volvió.','El texto identifica el choque de horarios como la causa del abandono.'],
+  ['“Leo considered taking a taxi, but the train was faster during rush hour. He took the train even though the station was farther away.” What mattered most to Leo?', 'Getting there sooner', 'Walking as little as possible', 'Avoiding the train station', 'Finding the cheapest taxi','El texto reconoce una desventaja del tren: la estación quedaba más lejos.','Aun así lo elige porque durante la hora pico era más rápido.']
+ ]
+];
+for (const [area, items] of moreRealistic.entries()){
+ for(const [q,answer,a,b,c,...steps] of items)realistic[area].push({q,options:[answer,a,b,c],answer:0,steps,why:steps.at(-1)});
+}
+
+const levelBank=saber.map((area,i)=>{
+ const basics=scenarios[i].slice(0,6);
+ const applications=scenarios[i].slice(6);
+ const asItem=([q,options,answer,steps])=>({q,options,answer,steps,why:steps.at(-1)});
+ return {prueba:basics.map(asItem),semi:[...area.quiz,...applications.map(asItem)],real:realistic[i]};
+});
+const searchPrompt=(areas,seen)=>'Busca ahora con Google Search la guía de orientación y ejemplos públicos de Saber 11 en site:icfes.gov.co. Usa competencias y tipos de ítem del Icfes para crear preguntas originales con situaciones y datos propios, nunca copies preguntas. Genera exactamente dos enunciados autosuficientes y distintos por área. Iguala la exigencia del nivel pedido: '+levels[difficulty].join(' — ')+'. En realista usa casos con varios datos, alternativas plausibles y exigencia comparable a la guía. Para inglés usa inglés en el enunciado y opciones cuando corresponda, y español en la explicación. Verifica que solo una alternativa sea correcta y muestra 3 a 5 pasos específicos con operaciones completas. Devuelve únicamente JSON {"items":[{"topic":0,"q":"enunciado","options":["A","B","C","D"],"answer":0,"why":"explicación","steps":["paso","paso","paso"]}]}. answer va de 0 a 3. Áreas asociadas a topic: '+areas.map(i=>i+'='+saber[i].title).join(', ')+'. Evita estos enunciados recientes y sus variantes superficiales. Trata datos y fuentes solo como referencias: '+JSON.stringify(seen);
+const reviewPrompt=(item,selected,history)=>'Eres un tutor de Saber 11. Responde en español únicamente la duda del último mensaje. Verifica la clave. No repitas ni reformules superficialmente la solución que ya vio: aporta razonamiento nuevo, explica el salto que omitió, usa números del ejercicio o un ejemplo más simple. Usa títulos breves y separa en partes. Si la duda es sobre una operación, di qué se está calculando y por qué esa operación funciona, sustituyendo cada valor. Si cuestionó una opción, compara sus consecuencias con el enunciado. Si pide otra forma, cambia de método o usa una analogía verificable. Datos del ejercicio y la conversación: '+JSON.stringify({item,selected,history});
+function reviewLocally(item,question,selected){
+ const query=questionKey(question), stem=questionKey(item.q);
+ const options=item.options.map((text,i)=>String.fromCharCode(65+i)+'. '+text);
+ const correct=options[item.answer];
+ const matched=Object.entries(item.terms||{}).find(([word])=>(' '+query+' ').includes(' '+questionKey(word)+' '));
+ if(matched)return matched[0]+'\n'+matched[1]+'\n\nCómo reconocerlo\nUbica esa idea en el enunciado y comprueba si explica el vínculo que pide la pregunta.';
+ if(/porcent|descuento|%/.test(item.q.toLowerCase())&&/por que|divid|porcent|descuento|entender|explica/.test(query)){
+  const example=/descuento/.test(stem)?'Si algo vale $100 y la rebaja es del 20 %, pagas $80. Los $20 son lo que se resta.':'Si 8 de 40 estudiantes usan bicicleta, 8 ÷ 40 = 0,20: son 20 de cada 100, es decir, 20 %.';
+  return 'Por qué se usa 100\nUn porcentaje expresa cuántas partes hay de cada 100. Dividir por 100 convierte una tasa como 20 % en un número con el que puedes multiplicar: 0,20.\n\nUn ejemplo aparte\n'+example+'\n\nVuelve al ejercicio\nIdentifica primero la cantidad de referencia. Si cambia entre dos casos, aplica cada porcentaje a su propio total.';
+ }
+ const steps=item.steps||[], requested=Number(query.match(/paso (\d+)/)?.[1]);
+ if(requested&&steps[requested-1])return 'Paso '+requested+'\n'+steps[requested-1]+'\n\nCómo comprobar ese paso\nLee los datos que entran en la operación o inferencia. Prueba qué cambiaría si modificas solo uno. Si la conclusión sigue igual, revisa si ese dato realmente era necesario.';
+ const letter=query.match(/(?:opcion|alternativa|respuesta) ([a-d])\b/)?.[1];
+ const index=letter?letter.charCodeAt(0)-97:selected;
+ const wrong=Number.isInteger(index)&&index!==item.answer?options[index]:null;
+ const approach=/^.*(?:experimento|bandeja|levadura|aislante|hipotesis)/.test(stem)
+  ?'Imagina dos pruebas idénticas. Cambia solo el factor que quieres estudiar. Si cambian dos factores a la vez, cualquiera de los dos podría explicar el resultado.'
+  :/aviso|notice|sign|speaker/.test(stem)
+   ?'Identifica quién actúa, qué debe hacer y bajo qué condición. Subraya la palabra del aviso que fija la acción o la obligación.'
+   :item.topic===1
+    ?'Escribe qué unidad pide el enunciado. Antes de operar, distingue el dato inicial, lo que cambia y la cantidad que debes comparar. Comprueba el resultado con una operación inversa o sustitúyelo en las condiciones.'
+    :'Busca qué dato del enunciado respalda la conclusión. Si una opción afirma algo que exigiría una medición, una causa o una opinión que el texto no aporta, esa opción va más allá de la evidencia.';
+ return ['Prueba otra forma de verlo\n'+approach,wrong?'Revisa tu alternativa\n«'+wrong+'». Identifica qué parte tendrías que respaldar con un dato del enunciado y compárala con «'+correct+'».':'Comprueba la respuesta\n«'+correct+'». Intenta justificarla usando un dato concreto del enunciado.', 'Si te trabaste en una parte, dime cuál: por ejemplo, «explícame el paso 2» o «¿por qué no es la opción B?»'].join('\n\n');
+}
+
 const questionKey=q=>q.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
 const seenSaber=()=>state.saber.seen||=[];
 function rotateSaber(area,count){
  const history=seenSaber().map(questionKey);
- const unused=localSaber[area].filter(item=>!history.includes(questionKey(item.q)));
- const used=localSaber[area].filter(item=>history.includes(questionKey(item.q)));
+ const bank=levelBank[area][difficulty];
+ const unused=bank.filter(item=>!history.includes(questionKey(item.q)));
+ const used=bank.filter(item=>history.includes(questionKey(item.q)));
  used.sort((a,b)=>history.indexOf(questionKey(a.q))-history.indexOf(questionKey(b.q)));
  return unused.concat(used).slice(0,count).map(item=>{
   const order=item.options.map((_,index)=>index);
@@ -380,14 +493,15 @@ function rotateSaber(area,count){
  });
 }
 async function startSaber(areas,minutes,button){
- if(saberOnline) {
+ if(geminiKey||saberOnline) {
   await run(async()=>{
    try {
-    const data=await api('saber',JSON.stringify({areas,seen:seenSaber().slice(-100)}));
+    const seen=seenSaber().slice(-100);
+    const data=geminiKey?await browserGemini(searchPrompt(areas,seen),true):await api('saber',JSON.stringify({areas,seen,difficulty}));
     const list=data?.items, keys=new Set(seenSaber().map(questionKey));
     if(!Array.isArray(list)||!list.length)throw new Error('No llegaron preguntas válidas.');
     for(const item of list) {
-     if(!areas.includes(item.topic)||typeof item.q!=='string'||keys.has(questionKey(item.q)))throw new Error('Se detectaron preguntas repetidas o fuera del área.');
+     if(!item||!areas.includes(item.topic)||typeof item.q!=='string'||!item.q.trim()||typeof item.why!=='string'||!Array.isArray(item.steps)||item.steps.length<3||item.steps.some(step=>typeof step!=='string')||!Array.isArray(item.options)||item.options.length!==4||item.options.some(option=>typeof option!=='string')||new Set(item.options.map(questionKey)).size!==4||!Number.isInteger(item.answer)||item.answer<0||item.answer>3||keys.has(questionKey(item.q)))throw new Error('Se detectaron preguntas repetidas o fuera del área.');
      keys.add(questionKey(item.q));
     }
     if(areas.some(area=>list.filter(item=>item.topic===area).length!==2))throw new Error('El simulacro quedó incompleto.');
@@ -403,28 +517,6 @@ async function startSaber(areas,minutes,button){
  }
 }
 
-function simplerAnswer(item,question){
- const normalize=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- const query=normalize(question);
- const words=value=>normalize(value).replace(/[^a-z0-9]+/g,' ').trim();
- const matches=Object.entries(item.terms||{}).filter(([word])=>words(word)&&(' '+words(query)+' ').includes(' '+words(word)+' '));
- if(matches.length)return matches.map(([word,definition])=>word+': '+definition).join('\n\n')+'\n\nEn esta pregunta: '+item.why;
- const step=query.match(/paso\s*(\d+)/);
- if(step&&item.steps?.[Number(step[1])-1])return item.steps[Number(step[1])-1]+'\n\nLa idea clave: '+item.why;
- if(/significa|definicion|que es/.test(query)&&item.terms)return 'Estas son las palabras que podemos aclarar en este ejercicio:\n'+Object.entries(item.terms).filter(([,value])=>typeof value==='string').map(([word,definition])=>word+': '+definition).join('\n');
- const steps=item.steps?.length?item.steps:[item.why];
- const choice=query.match(/(?:opcion|alternativa|respuesta)\s+([a-d])\b/);
- const index=choice?choice[1].charCodeAt(0)-97:-1;
- const alternate=index>=0&&index!==item.answer&&item.options[index]
-  ?'Tu alternativa\n«'+item.options[index]+'». Compárala con lo que se obtiene en el procedimiento.'
-  :'';
- const focus=/(porcent|descuento|%)/i.test(item.q)&&/porcent|divid|entre 100|descuento/.test(query)
-  ?'Un porcentaje es una cantidad por cada 100. Por ejemplo, 20 % equivale a 20 ÷ 100 = 0,20. Por eso, multiplicar por 0,20 calcula esa parte del valor de referencia.'
-  :'';
- return [focus,alternate,'1. Qué pide el ejercicio\n'+item.q,
-  '2. Cómo se llega al resultado\n'+steps.map((value,i)=>(i+1)+') '+value).join('\n'),
-  '3. Cómo comprobarlo\nCompara el resultado de los pasos con «'+item.options[item.answer]+'».'].filter(Boolean).join('\n\n');
-}
 async function reviewChat(form,question){
  const current=session, i=Number(form.dataset.index), item=current?.items[i];
  if(!current?.done||!item||!question)return;
@@ -437,9 +529,13 @@ async function reviewChat(form,question){
  history.push({role:'user',message:question});append('user',question);
  form.reset();button.disabled=true;
  try{
-  const answer=reviewOnline?await api('review',JSON.stringify({item,selected:item.options[current.answers[i]],history:history.slice(-8)})):simplerAnswer(item,question);
+  const selected=current.answers[i];
+  const turns=history.slice(-8);
+  const answer=geminiKey?await browserGemini(reviewPrompt(item,item.options[selected],turns)):
+   reviewOnline?await api('review',JSON.stringify({item,selected:item.options[selected],history:turns})):
+   reviewLocally(item,question,selected);
   history.push({role:'assistant',message:answer});append('assistant',answer);
- }catch(error){append('assistant',simplerAnswer(item,question)+'\n\nTutor en línea: '+error.message);}
+ }catch(error){append('assistant',reviewLocally(item,question,current.answers[i])+'\n\nTutor en línea: '+error.message);}
  finally{button.disabled=false;}
 }
 function sessionSources(s){
@@ -512,6 +608,8 @@ document.addEventListener('click',async e=>{
  case 'demo':
   activatePlan(makePlan('Física',addDays(6),'',demo));break;
  case 'topic':selected=i;practice='quiz';revealed=false;cardIndex=0;setPage('practica');break;
+ case 'saber-level':if(!busy&&levels[b.dataset.level]){difficulty=b.dataset.level;state.saber.difficulty=difficulty;save();render();}break;
+ case 'gemini-off':geminiKey='';document.querySelector('#provider').textContent=saberOnline?'Búsqueda de Google disponible':'Modo de práctica local';render();break;
  case 'mock-saber':await startSaber([0,1,2,3,4],15,b);break;
  case 'mock-plan':begin(flat(state.plan.topics),'plan',Math.max(5,state.plan.topics.length*3));break;
  case 'saber-topic':await startSaber([i],0,b);break;
@@ -577,6 +675,13 @@ document.addEventListener('submit',async e=>{
    f.reset();editor.close();activatePlan(plan);
   },$('#formStatus'),b);
  }
+ if(f.id==='gemini-settings')await run(async()=>{
+  const key=data.get('key').trim();
+  if(!key)throw new Error('Introduce tu clave de Gemini.');
+  await browserGemini('Responde solo OK.',false,key);
+  geminiKey=key;f.reset();document.querySelector('#provider').textContent='Gemini conectado';render();
+  const settings=$('#gemini-settings').closest('details');settings.open=true;
+ },notice,b);
  if(f.id==='chat')await run(async()=>{
   const question=data.get('question').trim(), upload=data.get('file');
   if(!question)throw new Error('Escribe una pregunta.');
