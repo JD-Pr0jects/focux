@@ -29,9 +29,10 @@ export function loadBank() {
       steps: JSON.parse(row.steps),
       ...(row.terms ? { terms: JSON.parse(row.terms) } : {}),
     }));
+    const material = db.prepare('SELECT title, url FROM official_material WHERE topic_id = ?');
     const bank = { saber: [], demo: [], levelBank: [] };
     for (const { id, group_name, title, lesson, cards } of topics.all()) {
-      bank[group_name].push({ title, lesson, cards: JSON.parse(cards), quiz: readQuestions(id, 'base') });
+      bank[group_name].push({ title, lesson, cards: JSON.parse(cards), quiz: readQuestions(id, 'base'), official: material.get(id) ?? null });
       if (group_name === 'saber') {
         bank.levelBank.push(Object.fromEntries(
           ['prueba', 'semi', 'real'].map(difficulty => [difficulty, readQuestions(id, difficulty)]),

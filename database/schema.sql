@@ -31,3 +31,9 @@ CREATE TABLE quizzes (
   FOREIGN KEY (question_id, topic_id) REFERENCES questions(id, topic_id),
   PRIMARY KEY (topic_id, difficulty, position)
 );
+
+CREATE TABLE official_material (
+  topic_id INTEGER PRIMARY KEY REFERENCES topics(id),
+  title TEXT NOT NULL,
+  url TEXT NOT NULL CHECK (url LIKE 'https://www.icfes.gov.co/%')
+);
