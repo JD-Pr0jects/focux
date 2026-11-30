@@ -1,0 +1,7 @@
+node_modules/
+.astro/
+dist/
+database/*.sqlite
+database/*.sqlite-*
+transfer/
+legacy/
