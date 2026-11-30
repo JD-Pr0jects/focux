@@ -1,4 +1,5 @@
-import { googleSearch, officialSearch } from './google.js';
+import { brief, studyResults } from './research.js';
+import { officialSearch } from './google.js';
 
 const { saber, demo, levelBank } = JSON.parse(document.getElementById('question-bank').textContent);
 const $ = s => document.querySelector(s);
@@ -56,25 +57,29 @@ function localTopics(notes){
 }
 function progress(scores){const values=Object.values(scores);return values.length?Math.round(100*values.reduce((a,b)=>a+b,0)/values.length):0;}
 function card(title,body,action='',label='',icon='◫'){return '<article class="card"><div class="icon">'+icon+'</div><h3>'+title+'</h3>'+body+(action?'<button data-action="'+action+'">'+label+'</button>':'')+'</article>';}
+function favoriteButton(plan){
+ const label=plan.favorite?'Quitar de favoritos':'Agregar a favoritos';
+ return '<button type="button" class="favorite" data-action="favorite" data-id="'+esc(plan.id)+'" aria-label="'+label+'" aria-pressed="'+Boolean(plan.favorite)+'" data-tooltip="'+label+'">'+(plan.favorite?'★':'☆')+'</button>';
+}
 function render(){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'));
  const plan=state.plan;
  if(page==='historial')renderHistory();
  if(page==='recordatorio')renderReminder();
  if(page==='inicio'){
-  view.innerHTML='<section class="hero"><div><h1>Estudia con <em>Focux.</em></h1><p>Organiza tus apuntes, practica a tu ritmo y llega al examen sabiendo qué reforzar.</p><button class="primary" data-action="saber">Preparar Saber 11° →</button></div></section><h2 class="section">Tu siguiente paso</h2><div class="grid">'+card('Saber 11°','<p>Entrena las cinco áreas del ICFES y revisa tus resultados.</p>','saber','Ver preparación','◎')+card(plan?esc(plan.subject):'Plan de estudio',plan?'<progress max="100" value="'+progress(plan.scores)+'"></progress><p>'+progress(plan.scores)+' % en prácticas registradas</p>':'<p>Convierte tus apuntes y la fecha del examen en un calendario.</p>',plan?'plan':'demo',plan?'Abrir mi plan':'Probar con Física','▤')+card('Buscar en Google','<p>Busca una explicación, ejemplos o material de estudio en Google.</p>','tutor','Abrir buscador','✦')+'</div>';
+  view.innerHTML='<section class="hero"><div><h1>Estudia con <em>Focux.</em></h1><p>Organiza tus apuntes, practica a tu ritmo y llega al examen sabiendo qué reforzar.</p><button class="primary" data-action="saber">Preparar Saber 11° →</button></div></section><h2 class="section">Tu siguiente paso</h2><div class="grid">'+card('Saber 11°','<p>Entrena las cinco áreas del ICFES y revisa tus resultados.</p>','saber','Ver preparación','◎')+card(plan?esc(plan.subject):'Plan de estudio',plan?'<progress max="100" value="'+progress(plan.scores)+'"></progress><p>'+progress(plan.scores)+' % en prácticas registradas</p>':'<p>Convierte tus apuntes y la fecha del examen en un calendario.</p>',plan?'plan':'demo',plan?'Abrir mi plan':'Probar con Física','▤')+card('Buscar material','<p>Consulta explicaciones y fuentes de estudio.</p>','tutor','Abrir buscador','✦')+'</div>';
  }
  if(page==='inicio'){
   const stats=activity();
-  const plans=Object.values(state.plans||{});
-  view.insertAdjacentHTML('beforeend','<h2 class="section">Mis proyectos</h2><div class="grid">'+plans.map(p=>card(esc(p.subject),'<p>'+esc(p.purpose||'Estudio')+'</p><button data-action="resume" data-id="'+esc(p.id)+'">Abrir proyecto</button>')).join('')+card('Estudiar cualquier tema','<p>Prepara una exposición, un trabajo o una evaluación.</p>','new','Crear proyecto','✦')+'</div>');
+  const plans=Object.values(state.plans||{}).sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite));
+  view.insertAdjacentHTML('beforeend','<h2 class="section">Mis proyectos</h2><div class="grid">'+plans.map(p=>card(esc(p.subject),'<p>'+esc(p.purpose||'Estudio')+'</p><button data-action="resume" data-id="'+esc(p.id)+'">Abrir proyecto</button>'+favoriteButton(p))).join('')+card('Estudiar cualquier tema','<p>Prepara una exposición, un trabajo o una evaluación.</p>','new','Crear proyecto','✦')+'</div>');
   view.insertAdjacentHTML('beforeend','<h2 class="section">Actividad</h2><div class="grid">'+card('Racha actual','<p>'+stats.streak+' días seguidos</p>','','','◇')+card('Sesiones completadas','<p>'+stats.attempts+' intentos de práctica</p>','','','▤')+card('Laboratorio','<p>Explora una gráfica de movimiento y practica cálculo mental.</p>','lab','Abrir laboratorio','∿')+'</div>');
  }
  if(page==='lab')renderLab();
  if(page==='plan'){
   if(!plan){view.innerHTML='<h1>Plan de estudio</h1><div class="card section"><p>Crea un plan con tus apuntes o explora el ejemplo de Física.</p><button data-action="new">Nuevo plan</button><button data-action="demo">Abrir ejemplo</button></div>';return;}
   const remaining=plan.date?Math.max(0,Math.round((Date.parse(plan.date)-Date.parse(day()))/86400000)):null;
-  view.innerHTML='<h1>'+esc(plan.subject)+'</h1><p class="section">'+esc(plan.purpose||'Estudio')+(plan.date?' · Fecha '+esc(plan.date)+' · '+remaining+' días':'')+(plan.goal?' · Meta '+esc(plan.goal):'')+'</p><progress aria-label="Progreso de práctica" max="100" value="'+progress(plan.scores)+'"></progress><div class="row section"><button data-action="mock-plan">Simulacro escrito</button><button data-action="practice">Abrir práctica</button></div><h2>Lecciones</h2><div class="stack">'+plan.topics.map((t,i)=>'<article class="card"><small>'+(remaining===null?'Lección '+(i+1):addDays(Math.floor(i*remaining/plan.topics.length)))+'</small><h3>'+esc(t.title)+'</h3><p class="lesson">'+esc(t.lesson)+'</p><button data-action="topic" data-index="'+i+'">Practicar tema</button></article>').join('')+'</div>';
+  view.innerHTML='<h1>'+esc(plan.subject)+'</h1><p class="section">'+esc(plan.purpose||'Estudio')+(plan.date?' · Fecha '+esc(plan.date)+' · '+remaining+' días':'')+(plan.goal?' · Meta '+esc(plan.goal):'')+'</p><progress aria-label="Progreso de práctica" max="100" value="'+progress(plan.scores)+'"></progress><div class="row section"><button data-action="mock-plan">Simulacro escrito</button><button data-action="practice">Abrir práctica</button></div><h2>Lecciones</h2><div class="stack">'+plan.topics.map((t,i)=>'<article class="card"><small>'+(remaining===null?'Lección '+(i+1):addDays(Math.floor(i*remaining/plan.topics.length)))+'</small><h3>'+esc(t.title)+'</h3><p class="lesson">'+esc(t.lesson)+'</p>'+(t.reference?'<p><a href="'+esc(t.reference.url)+'" target="_blank" rel="noopener noreferrer">Fuente · Wikipedia</a></p>':'')+'<button data-action="topic" data-index="'+i+'">Practicar tema</button></article>').join('')+'</div>';
  }
  if(page==='saber'){
   view.innerHTML='<section class="hero"><div><h1>Rumbo al <em>Saber 11°</em></h1><p>Práctica independiente para el examen de Estado de Colombia. Escoge un área o haz un simulacro mixto.</p><button class="primary" data-action="mock-saber">Iniciar minisimulacro →</button></div></section><h2 class="section">Las cinco áreas</h2><div class="grid">'+saber.map((t,i)=>'<article class="card"><h3>'+esc(t.title)+'</h3><p>'+esc(t.lesson)+'</p><p class="muted">'+(i in state.saber.scores?Math.round(state.saber.scores[i]*100)+' % de aciertos':'Sin intentos')+'</p><button data-action="saber-topic" data-index="'+i+'">Practicar área</button><p><a target="_blank" rel="noopener noreferrer" href="'+esc(t.official?.url || officialSearch(t.title))+'">'+esc(t.official?.title || 'Buscar material del área en Google')+'</a></p></article>').join('')+'</div><p class="section"><a href="https://www.icfes.gov.co/caja-de-herramientas-saber-11/practica/" target="_blank" rel="noopener noreferrer">Cuadernillos oficiales del Icfes ↗</a></p>';
@@ -90,6 +95,19 @@ function practiceTopic(){
  const topics=state.plan?.topics||demo;
  selected=Math.min(selected,topics.length-1);
  return topics[selected];
+}
+function practiceProjects(){
+ const projects=new Map(Object.values(state.plans||{}).map(plan=>[plan.id,plan]));
+ if(state.plan)projects.set(state.plan.id,state.plan);
+ return [...projects.values()].filter(plan=>plan.topics?.length);
+}
+function practiceOptions(){
+ const options=(topics,project)=>topics.map((topic,index)=>{
+  const active=(project===state.plan||!project&&!state.plan)&&index===selected;
+  return '<option value="'+esc(JSON.stringify([project?.id||'',index]))+'"'+(active?' selected':'')+'>'+esc(topic.title)+'</option>';
+ }).join('');
+ const example=state.plan?'':'<optgroup label="Ejemplo · Física">'+options(demo,null)+'</optgroup>';
+ return example+practiceProjects().map(project=>'<optgroup label="'+esc(project.subject)+'">'+options(project.topics,project)+'</optgroup>').join('');
 }
 function renderLab(){
  const a=3+Math.floor(Math.random()*9), b=3+Math.floor(Math.random()*9);
@@ -110,7 +128,7 @@ function renderPractice(){
  if(practice==='quiz'||practice==='tf')content='<p>Comprueba lo que recuerdas de este tema y revisa cada explicación al final.</p><button data-action="start-topic">Comenzar</button>';
  if(practice==='cards'){
   const item=t.cards[cardIndex%t.cards.length], id=selected+'-'+cardIndex%t.cards.length;
-  content='<div class="flashcard '+(revealed?'flipped':'')+'"><p><small>'+(cardIndex%t.cards.length+1)+' de '+t.cards.length+(plan?.due[id]?' · Próximo repaso '+esc(plan.due[id]):'')+'</small></p><h3 class="question-prompt">'+esc(item.q)+'</h3>'+(revealed?'<p>'+esc(item.a)+'</p><button data-action="learned">La recordé</button><button data-action="again">Repasar hoy</button>':'<button class="primary" data-action="reveal">Mostrar respuesta</button>')+'<button data-action="next-card">Siguiente</button></div>';
+  content='<div class="flashcard '+(revealed?'flipped':'')+'"><p><small>'+(cardIndex%t.cards.length+1)+' de '+t.cards.length+(plan?.due[id]?' · Próximo repaso '+esc(plan.due[id]):'')+'</small></p>'+renderQuestionPrompt(item.q)+''+(revealed?'<p>'+esc(item.a)+'</p><button data-action="learned">La recordé</button><button data-action="again">Repasar hoy</button>':'<button class="primary" data-action="reveal">Mostrar respuesta</button>')+'<button data-action="next-card">Siguiente</button></div>';
  }
  if(practice==='gaps'){
   const weak=topics.map((item,i)=>({item,i})).filter(({i})=>!(i in (plan?.scores||{}))||plan.scores[i]<.75);
@@ -118,7 +136,7 @@ function renderPractice(){
  }
  if(practice==='oral')content='<p>'+esc(t.cards[0].q)+'</p><form id="oral"><label>Explica con tus palabras<textarea name="question" required maxlength="5000"></textarea></label><button type="button" data-action="dictate">Dictar</button><button>'+(enabled?'Evaluar respuesta':'Comparar con el material')+'</button></form>';
  if(practice==='podcast')content='<p>Escucha el tema y contesta una pregunta de repaso.</p><button data-action="speak">▶ Escuchar</button><button data-action="pause">Pausar / continuar</button><button data-action="stop">Detener</button><button data-action="podcast-test">Practicar el tema</button>';
- view.innerHTML='<h1>Practicar</h1><div class="section row">'+Object.entries(labels).map(([id,label])=>'<button class="'+(id===practice?'selected':'')+'" data-action="practice-mode" data-mode="'+id+'">'+label+'</button>').join('')+'</div><label>Tema<select id="topic-select">'+topics.map((item,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+esc(item.title)+'</option>').join('')+'</select></label><article class="card"><h3>'+esc(t.title)+'</h3>'+content+(feedback?'<p class="chat">'+esc(feedback)+'</p>':'')+'</article>';
+ view.innerHTML='<h1>Practicar</h1><div class="section row">'+Object.entries(labels).map(([id,label])=>'<button class="'+(id===practice?'selected':'')+'" data-action="practice-mode" data-mode="'+id+'">'+label+'</button>').join('')+'</div><label>Tema<select id="topic-select">'+practiceOptions()+'</select></label><article class="card"><h3>'+esc(t.title)+'</h3>'+content+(feedback?'<p class="chat">'+esc(feedback)+'</p>':'')+'</article>';
 }
 function renderReminder(){
  const reminder=state.reminder;
@@ -144,7 +162,21 @@ function exportReminder(){
  const a=document.createElement('a');a.href=url;a.download='focux-leccion-diaria.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function renderTutor(){
- view.innerHTML='<h1>Buscar en Google</h1><div class="card section"><form action="https://www.google.com/search" method="get" target="_blank" rel="noopener noreferrer"><label>¿Qué quieres consultar?<input required name="q" maxlength="300" placeholder="Ej. Cómo calcular un porcentaje paso a paso"></label><input type="hidden" name="hl" value="es-419"><button class="primary">Buscar en Google</button></form></div>';
+ view.innerHTML='<h1>Buscar material de estudio</h1><form id="research" class="card section"><label>¿Qué quieres consultar?<input name="q" required maxlength="300"></label><button class="primary">Buscar aquí</button><div class="search-results" aria-live="polite"></div></form>';
+}
+async function showResearch(target,query){
+ if(!query){target.textContent='Escribe un tema para buscar.';return;}
+ const request=Symbol();
+ target.searchRequest=request;
+ target.textContent='Buscando material…';
+ let results;
+ try { results=await studyResults(query); }
+ catch { if(target.searchRequest===request)target.textContent='No se pudo consultar Wikipedia. Intenta de nuevo.'; return; }
+ if(target.searchRequest!==request)return;
+ if(!results.length){target.textContent='No encontramos resultados para esta búsqueda.';return;}
+ target.innerHTML='<details open><summary>Resumen de Wikipedia</summary>'+results.map(result=>
+  '<article class="card"><h3>'+esc(result.title)+'</h3><p>'+esc(brief(result.extract))+'</p><details><summary>Leer explicación extendida</summary><p>'+esc(result.extract)+'</p><a href="'+esc(result.url)+'" target="_blank" rel="noopener noreferrer">Leer fuente original</a></details></article>'
+ ).join('')+'</details>';
 }
 function begin(items,kind,minutes=0,sources=[]){
  if(kind==='saber'){
@@ -209,15 +241,27 @@ function celebrate(){
  document.body.append(burst);
  setTimeout(()=>burst.remove(),950);
 }
+function renderQuestionPrompt(prompt){
+ const paragraphs=prompt.split('\n\n');
+ return paragraphs.map((paragraph,i)=>{
+  const rows=paragraph.split('\n');
+  if(rows.length>1&&rows.every(row=>row.includes(' | '))){
+   const cells=(row,tag)=>row.split(' | ').map(cell=>'<'+tag+'>'+esc(cell)+'</'+tag+'>').join('');
+   return '<div class="table-wrap"><table aria-label="Datos de la pregunta"><thead><tr>'+cells(rows[0],'th')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+cells(row,'td')+'</tr>').join('')+'</tbody></table></div>';
+  }
+  const tag=i===paragraphs.length-1?'h3':'p';
+  return '<'+tag+' class="question-prompt">'+esc(paragraph)+'</'+tag+'>';
+ }).join('');
+}
 function solution(item,answer,i){
  const correct=answer===item.answer, status=correct?'Correcta':answer===null?'Sin responder':'Incorrecta';
  const steps=item.steps?.length?item.steps:[...saber,...demo].flatMap(t=>t.quiz).find(q=>q.q===item.q)?.steps||[item.why];
- return '<article class="card solution '+(correct?'right':answer===null?'blank':'wrong')+'"><small>'+status+' · Pregunta '+(i+1)+'</small><h3 class="question-prompt">'+esc(item.q)+'</h3>'+
+ return '<article class="card solution '+(correct?'right':answer===null?'blank':'wrong')+'"><small>'+status+' · Pregunta '+(i+1)+'</small>'+renderQuestionPrompt(item.q)+''+
  '<p><strong>Tu respuesta</strong> · '+esc(item.options[answer]||'Sin responder')+'</p><p><strong>Respuesta esperada</strong> · '+esc(item.options[item.answer])+'</p>'+
  '<h4>Cómo se resuelve</h4><ol>'+steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><p><strong>Lógica</strong> · '+esc(item.why)+'</p>'+
  (item.source?'<p class="muted">Apunte · '+esc(item.source)+'</p>':'')+
  (item.terms?'<h4>Palabras clave</h4><dl>'+Object.entries(item.terms).filter(([,value])=>typeof value==='string').map(([word,definition])=>'<dt>'+esc(word)+'</dt><dd>'+esc(definition)+'</dd>').join('')+'</dl>':'')+
- '<details class="inline-tutor"><summary>Buscar una explicación en Google</summary><div class="inline-log stack" role="log" aria-live="polite"></div><form id="review-chat-'+i+'" data-index="'+i+'"><label>Tu duda <input name="question" required maxlength="1000" placeholder="Ej. ¿Qué significa concesión?"></label><button class="primary">Buscar en Google</button></form></details></article>';
+ '<details class="inline-tutor"><summary>Consultar una explicación</summary><div class="inline-log stack" role="log" aria-live="polite"></div><form id="review-chat-'+i+'" data-index="'+i+'"><label>Tu duda <input name="question" required maxlength="1000" placeholder="Ej. ¿Qué significa concesión?"></label><button class="primary">Buscar aquí</button></form></details></article>';
 }
 const levels = {
  prueba: ['Prueba','Preguntas sencillas de una sola idea o un cálculo directo.'],
@@ -243,17 +287,13 @@ function startSaber(areas,minutes){
  begin(areas.flatMap(area=>rotateSaber(area,2)),'saber',minutes);
 }
 function searchReview(form,question){
- const index=Number(form.dataset.index);
- const item=session?.items[index];
+ const item=session?.items[Number(form.dataset.index)];
  if(!session?.done||!item||!question)return;
- const area=session.kind==='saber'?saber[item.topic]?.title:session.title;
- const query=[question,area,item.q,'explicación paso a paso'].filter(Boolean).join(' ');
- const link=document.createElement('a');
- link.href=googleSearch(query);
- link.target='_blank';link.rel='noopener noreferrer';
- link.textContent='Ver resultados en Google';
- form.previousElementSibling.replaceChildren(link);
- link.click();
+ const target=form.previousElementSibling;
+ const query=question.replace(/^(¿?por qué|¿?qué es|¿?cómo funciona)\s+/i,'').replace(/[¿?]$/,'').trim();
+ const generic=/^(?:(?:es|esta|está) (?:la )?(?:correcta|respuesta correcta)|esa respuesta|es así|cómo se resuelve(?: paso a paso)?)$/i.test(query);
+ const contextual=generic?item.q.replace(/\s+/g,' ').slice(0,240):query;
+ return showResearch(target,contextual||question);
 }
 function sessionSources(s){
  const links=(s.sources||[]).filter(source=>/^https:\/\//.test(source.url));
@@ -266,7 +306,7 @@ function renderSession(){
   const {score,correct,total,delta}=s.result;
   view.innerHTML='<h1>Resultados</h1><section class="card section score"><div><strong>'+score+'<small>/100</small></strong><p>'+correct+' de '+total+' aciertos</p></div><div><p>'+trend(delta)+'</p><button data-action="history">Ver mi progreso</button></div></section><h2>Revisión de respuestas</h2>'+sessionSources(s)+'<div class="stack">'+s.items.map((item,i)=>solution(item,s.answers[i],i)).join('')+'</div><button class="section" data-action="'+(s.kind==='saber'?'saber':'practica')+'">Volver a practicar</button>';return;
  }
- view.innerHTML='<h1>'+ (s.kind==='saber'?'Práctica Saber 11°':'Práctica guiada')+'</h1><p class="section">Pregunta '+(s.index+1)+' de '+s.items.length+(s.end?' · Tiempo <strong id="clock"></strong>':'')+'</p><div class="card"><h3 class="question-prompt">'+esc(q.q)+'</h3><div class="stack">'+q.options.map((o,i)=>'<button aria-pressed="'+(s.answers[s.index]===i)+'" class="'+(s.answers[s.index]===i?'selected':'')+'" data-action="answer" data-index="'+i+'">'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>').join('')+'</div><div class="row section"><button data-action="prev" '+(!s.index?'disabled':'')+'>Anterior</button>'+(s.index+1<s.items.length?'<button data-action="next">Siguiente</button>':'<button class="primary" data-action="finish">Calificar</button>')+'</div></div>';
+ view.innerHTML='<h1>'+ (s.kind==='saber'?'Práctica Saber 11°':'Práctica guiada')+'</h1><p class="section">Pregunta '+(s.index+1)+' de '+s.items.length+(s.end?' · Tiempo <strong id="clock"></strong>':'')+'</p><div class="card"><p class="question-subject">'+esc(s.kind==='saber'?(saber[q.topic]?.title||s.title):s.title)+'</p>'+renderQuestionPrompt(q.q)+'<div class="stack">'+q.options.map((o,i)=>'<button aria-pressed="'+(s.answers[s.index]===i)+'" class="'+(s.answers[s.index]===i?'selected':'')+'" data-action="answer" data-index="'+i+'">'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>').join('')+'</div><div class="row section"><button data-action="prev" '+(!s.index?'disabled':'')+'>Anterior</button>'+(s.index+1<s.items.length?'<button data-action="next">Siguiente</button>':'<button class="primary" data-action="finish">Calificar</button>')+'</div></div>';
  view.insertAdjacentHTML('beforeend',sessionSources(s));
  if(s.end)updateClock();
 }
@@ -310,6 +350,17 @@ document.addEventListener('click',async e=>{
  if(b.classList.contains('close'))return editor.close();
  const i=Number(b.dataset.index), action=b.dataset.action;
  switch(action){
+ case 'favorite':{
+  const plan=state.plans?.[b.dataset.id];
+  if(plan){
+   plan.favorite=!plan.favorite;
+   if(state.plan?.id===plan.id)state.plan.favorite=plan.favorite;
+   save();render();
+   notice.textContent=plan.favorite?'Proyecto agregado a favoritos.':'Proyecto quitado de favoritos.';
+   [...view.querySelectorAll('[data-action="favorite"]')].find(button=>button.dataset.id===plan.id)?.focus();
+  }
+  break;
+ }
  case 'plan': case 'saber': case 'tutor': case 'lab':setPage(action);break;
  case 'history':setPage('historial');break;
  case 'resume':if(state.plans?.[b.dataset.id])activatePlan(state.plans[b.dataset.id]);break;
@@ -356,11 +407,18 @@ document.addEventListener('click',async e=>{
  },notice,b);break;
  }
 });
-document.addEventListener('change',e=>{if(e.target.id==='topic-select'){selected=Number(e.target.value);cardIndex=0;revealed=false;feedback='';render();}});
+document.addEventListener('change',e=>{
+ if(e.target.id!=='topic-select')return;
+ const [projectId,index]=JSON.parse(e.target.value);
+ const project=practiceProjects().find(plan=>plan.id===projectId);
+ if(project){state.plan=project;save();}
+ selected=index;cardIndex=0;revealed=false;feedback='';render();
+ $('#topic-select')?.focus();
+});
 document.addEventListener('input',e=>{if(e.target.id==='speed')drawMotion();});
 document.addEventListener('submit',async e=>{
- if(e.target.action==='https://www.google.com/search')return;
  e.preventDefault();const f=e.target, data=new FormData(f), b=e.submitter;
+ if(f.id==='research')return showResearch(f.querySelector('.search-results'),data.get('q').trim());
  if(f.id.startsWith('review-chat-'))return searchReview(f,data.get('question').trim());
  if(f.id==='reminder'){
   const time=data.get('time');
@@ -382,6 +440,16 @@ document.addEventListener('submit',async e=>{
    if(upload.size){
     if(/\.(txt|md)$/i.test(upload.name)){if(upload.size>160000)throw new Error('El archivo de texto es demasiado grande.');notes=(notes+'\n'+await upload.text()).trim();}
     else file=await toData(upload);
+   }
+   if(b?.value==='research'){
+    const results=await studyResults(subject);
+    if(!results.length)throw new Error('No encontramos material. Prueba con un tema más específico.');
+    const topics=results.map(({title,extract,url})=>{
+     const [topic]=localTopics(title+' :: '+extract.replace(/\s+/g,' '));
+     return {...topic,title,lesson:extract,reference:{title,url}};
+    });
+    const plan=makePlan(subject,date,goal,topics,'',purpose);
+    f.reset();editor.close();activatePlan(plan);return;
    }
    if(!notes&&!file)throw new Error('Pega tus apuntes o adjunta un archivo.');
    if(notes.length>40000)throw new Error('Usa hasta 40.000 caracteres de apuntes.');

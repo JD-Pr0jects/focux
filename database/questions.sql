@@ -323,4 +323,192 @@ UPDATE questions SET prompt='Un mapa elaborado en 1960 muestra que dos pueblos t
 UPDATE questions SET prompt='En una cámara sin aire, se sueltan dos objetos de masas distintas al mismo tiempo, desde la misma altura y sin darles un impulso.
 
 Si ambos caen hacia el mismo piso, ¿cuál llega primero?', explanation='En ausencia de resistencia del aire, ambos caen con la misma aceleración gravitatoria y tardan lo mismo.', steps='["Los dos objetos parten de la misma altura y con velocidad inicial cero.", "En ausencia de resistencia del aire, ambos caen con la misma aceleración gravitatoria y tardan lo mismo."]' WHERE id=71;
+-- Simulacros con contexto compartido. Material original de Focux inspirado en la Caja de Herramientas del Icfes.
+UPDATE quizzes SET position = position + 2000 WHERE difficulty = 'real';
+INSERT INTO questions VALUES (123, 1, 'Una nota escolar celebra que el patio quedó “disponible para todos” tras su renovación. El patio abre de 3 a 5 p. m. Los estudiantes de la jornada de la tarde salen a las 5 p. m. y no pueden usarlo durante las clases.
+
+¿Qué función cumple el dato sobre la hora de salida?', '["Pone en duda el alcance de lo anunciado en la nota.", "Explica por qué fue necesario renovar el patio.", "Confirma que las dos jornadas usan el patio por igual.", "Demuestra que el patio permanece cerrado todo el día."]', 0, 'La hora de salida coincide con el cierre. Ese dato permite contrastar la afirmación «para todos» con las posibilidades reales de uso.', '["La hora de salida coincide con el cierre. Ese dato permite contrastar la afirmación «para todos» con las posibilidades reales de uso."]', NULL);
+INSERT INTO quizzes VALUES (1, 'real', 0, 123);
+INSERT INTO questions VALUES (124, 1, 'Una nota escolar celebra que el patio quedó “disponible para todos” tras su renovación. El patio abre de 3 a 5 p. m. Los estudiantes de la jornada de la tarde salen a las 5 p. m. y no pueden usarlo durante las clases.
+
+¿Cuál sería el titular más fiel a la información?', '["El patio renovado tiene un horario que limita el acceso de una jornada.", "Los estudiantes de la tarde eligieron no usar el patio renovado.", "El colegio amplió el tiempo de uso del patio para todos.", "La renovación del patio causó un cambio en el horario de clases."]', 0, 'Se conoce la restricción de horario, pero el texto no informa decisiones de los estudiantes ni cambios en las clases.', '["Se conoce la restricción de horario, pero el texto no informa decisiones de los estudiantes ni cambios en las clases."]', NULL);
+INSERT INTO quizzes VALUES (1, 'real', 1, 124);
+INSERT INTO questions VALUES (125, 2, 'Una papelería registra ventas de dos productos:
+
+Producto | Precio por unidad | Unidades lunes | Unidades martes
+Cuaderno | $6.000 | 10 | 8
+Carpeta | $4.000 | 8 | 12
+
+El precio de cada producto se mantuvo igual en ambos días.
+
+¿Cómo cambió el ingreso total del lunes al martes?', '["Aumentó $4.000.", "Disminuyó $4.000.", "Aumentó $16.000.", "Se mantuvo igual."]', 0, 'El lunes ingresaron $60.000 + $32.000 = $92.000. El martes ingresaron $48.000 + $48.000 = $96.000. La diferencia es $4.000.', '["El lunes ingresaron $60.000 + $32.000 = $92.000. El martes ingresaron $48.000 + $48.000 = $96.000. La diferencia es $4.000."]', NULL);
+INSERT INTO quizzes VALUES (2, 'real', 0, 125);
+INSERT INTO questions VALUES (126, 2, 'Una papelería registra ventas de dos productos:
+
+Producto | Precio por unidad | Unidades lunes | Unidades martes
+Cuaderno | $6.000 | 10 | 8
+Carpeta | $4.000 | 8 | 12
+
+El precio de cada producto se mantuvo igual en ambos días.
+
+Un compañero sostiene que el martes vendieron 20 % más porque pasaron de 18 a 20 unidades. ¿Cuál evaluación es correcta?', '["Confundió la cantidad final con la base: el cambio fue 2 ÷ 18, aproximadamente 11,1 %.", "El cambio fue 2 ÷ 20, exactamente 10 %, porque la base es el martes.", "Es correcto: la diferencia fue de 2 unidades y el total final tiene dos cifras.", "No se puede calcular el cambio en unidades porque hay dos precios distintos."]', 0, 'La tasa de cambio toma como base el lunes: (20 − 18) ÷ 18 × 100 ≈ 11,1 %. Los precios no intervienen en este cálculo.', '["La tasa de cambio toma como base el lunes: (20 − 18) ÷ 18 × 100 ≈ 11,1 %. Los precios no intervienen en este cálculo."]', NULL);
+INSERT INTO quizzes VALUES (2, 'real', 1, 126);
+INSERT INTO questions VALUES (127, 3, 'La alcaldía propone convertir una calle en zona peatonal entre las 7 a. m. y las 7 p. m. Los residentes esperan menos ruido. Los comerciantes aceptan la medida si pueden recibir mercancía antes de abrir a las 8 a. m. Algunos residentes se oponen a las descargas antes de las 7 a. m. por el ruido.
+
+¿En qué situación coinciden el horario solicitado por los comerciantes y el interés de los residentes por evitar descargas antes de las 7 a. m.?', '["Con una zona de carga en una vía cercana durante la franja de 7 a 8 a. m.", "Con entregas en la misma calle entre las 5 y las 7 a. m.", "Con entregas en la calle peatonal después de las 8 a. m.", "Con entregas únicamente después de las 7 p. m."]', 0, 'Entre las 7 y las 8 todavía se puede entregar antes de abrir. Una vía cercana permite hacerlo sin invadir la calle durante el horario peatonal.', '["Entre las 7 y las 8 todavía se puede entregar antes de abrir. Una vía cercana permite hacerlo sin invadir la calle durante el horario peatonal."]', NULL);
+INSERT INTO quizzes VALUES (3, 'real', 0, 127);
+INSERT INTO questions VALUES (128, 3, 'La alcaldía propone convertir una calle en zona peatonal entre las 7 a. m. y las 7 p. m. Los residentes esperan menos ruido. Los comerciantes aceptan la medida si pueden recibir mercancía antes de abrir a las 8 a. m. Algunos residentes se oponen a las descargas antes de las 7 a. m. por el ruido.
+
+¿Qué evidencia permitiría evaluar si la medida trasladó el problema del ruido?', '["Medir el ruido antes y después tanto en la calle intervenida como en las vías cercanas, en horarios comparables.", "Medir solo el ruido posterior en la calle intervenida.", "Contar los comercios abiertos en la calle antes y después.", "Medir el número de peatones durante el horario de cierre vehicular."]', 0, 'Para detectar un traslado, se necesitan mediciones comparables en la zona que recibe la medida y en las vías que podrían recibir el tráfico o las descargas.', '["Para detectar un traslado, se necesitan mediciones comparables en la zona que recibe la medida y en las vías que podrían recibir el tráfico o las descargas."]', NULL);
+INSERT INTO quizzes VALUES (3, 'real', 1, 128);
+INSERT INTO questions VALUES (129, 4, 'Un equipo midió cuánto tarda en disolverse la misma cantidad de azúcar en 200 mL de agua. Usó azúcar del mismo tamaño de grano.
+
+Ensayo | Temperatura | Agitación | Tiempo
+1 | 20 °C | No | 120 s
+2 | 40 °C | No | 65 s
+3 | 40 °C | Sí | 30 s
+
+¿Qué ensayos permiten estudiar el efecto de la temperatura manteniendo fija la agitación?', '["1 y 2.", "2 y 3.", "1 y 3.", "Solo el 3."]', 0, 'Los ensayos 1 y 2 no tienen agitación y difieren únicamente en la temperatura.', '["Los ensayos 1 y 2 no tienen agitación y difieren únicamente en la temperatura."]', NULL);
+INSERT INTO quizzes VALUES (4, 'real', 0, 129);
+INSERT INTO questions VALUES (130, 4, 'Un equipo midió cuánto tarda en disolverse la misma cantidad de azúcar en 200 mL de agua. Usó azúcar del mismo tamaño de grano.
+
+Ensayo | Temperatura | Agitación | Tiempo
+1 | 20 °C | No | 120 s
+2 | 40 °C | No | 65 s
+3 | 40 °C | Sí | 30 s
+
+¿Qué ensayo adicional permite comprobar si la agitación también reduce el tiempo a 20 °C?', '["Repetir a 20 °C con agitación y comparar con el ensayo 1.", "Repetir a 40 °C con agitación y comparar con el ensayo 1.", "Repetir a 20 °C sin agitación y duplicar la cantidad de azúcar.", "Repetir a 40 °C sin agitación y reducir el volumen de agua."]', 0, 'A 20 °C ya existe una medición sin agitación. Haz otra a la misma temperatura y con el mismo volumen y azúcar, cambiando solo la agitación.', '["A 20 °C ya existe una medición sin agitación. Haz otra a la misma temperatura y con el mismo volumen y azúcar, cambiando solo la agitación."]', NULL);
+INSERT INTO quizzes VALUES (4, 'real', 1, 130);
+INSERT INTO questions VALUES (131, 5, 'Mina used to study in the school library, but it closed early on Fridays. She tried the café across the street. It stayed open late, yet she found it difficult to concentrate there. When the library extended its Friday hours, Mina stopped going to the café to study.
+
+Why did Mina first try studying at the café?', '["The library closed too early on Fridays.", "The café was quieter than the library.", "The library had already extended its hours.", "The café was the only place near the school."]', 0, 'El primer contraste explica por qué buscó otro sitio: la biblioteca cerraba temprano los viernes.', '["El primer contraste explica por qué buscó otro sitio: la biblioteca cerraba temprano los viernes."]', NULL);
+INSERT INTO quizzes VALUES (5, 'real', 0, 131);
+INSERT INTO questions VALUES (132, 5, 'Mina used to study in the school library, but it closed early on Fridays. She tried the café across the street. It stayed open late, yet she found it difficult to concentrate there. When the library extended its Friday hours, Mina stopped going to the café to study.
+
+What does Mina’s final decision suggest?', '["She preferred the library once its closing time was no longer a problem.", "She stopped studying on Fridays when the library changed its schedule.", "She chose whichever place was open latest, regardless of noise.", "She left the café because it reduced its opening hours."]', 0, 'El café resolvía el horario, pero dificultaba la concentración. Cuando la biblioteca amplió su horario, Mina volvió a preferirla.', '["El café resolvía el horario, pero dificultaba la concentración. Cuando la biblioteca amplió su horario, Mina volvió a preferirla."]', NULL);
+INSERT INTO quizzes VALUES (5, 'real', 1, 132);
+COMMIT;
+
+-- Banco adicional de práctica
+BEGIN;
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (1,'El boletín escolar dice: «Las tutorías son voluntarias. Quienes quieran asistir deben inscribirse antes del jueves».
+
+¿Qué condición deben cumplir quienes decidan asistir?','["Inscribirse antes del jueves.", "Asistir a todas las tutorías.", "Esperar hasta el jueves para inscribirse.", "Pedir que las tutorías sean obligatorias."]',0,'El texto distingue la decisión voluntaria de asistir y el requisito de inscripción para quienes sí decidan hacerlo.','["El texto distingue la decisión voluntaria de asistir y el requisito de inscripción para quienes sí decidan hacerlo."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 1,'semi',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=1 AND difficulty='semi'),id FROM questions WHERE topic_id=1 AND prompt='El boletín escolar dice: «Las tutorías son voluntarias. Quienes quieran asistir deben inscribirse antes del jueves».
+
+¿Qué condición deben cumplir quienes decidan asistir?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='semi');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (1,'«Al principio, Julián creyó que la carta era una despedida. Al leer la última línea, comprendió que era una invitación».
+
+¿Qué papel cumple la última línea?','["Cambia la interpretación inicial de la carta.", "Confirma que la carta era una despedida.", "Explica cuándo se escribió la carta.", "Cambia quién lee la carta."]',0,'Compara lo que Julián cree al inicio con lo que comprende después. La última línea aporta la pista que cambia su lectura.','["Compara lo que Julián cree al inicio con lo que comprende después. La última línea aporta la pista que cambia su lectura."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 1,'semi',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=1 AND difficulty='semi'),id FROM questions WHERE topic_id=1 AND prompt='«Al principio, Julián creyó que la carta era una despedida. Al leer la última línea, comprendió que era una invitación».
+
+¿Qué papel cumple la última línea?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='semi');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (1,'Una columna afirma que una plaza quedó más segura porque disminuyeron las denuncias. El informe citado aclara que durante el mismo periodo cerró la oficina local donde muchos vecinos denunciaban.
+
+¿Qué objeción debilita más el argumento de la columna?','["La caída de denuncias también puede reflejar dificultades para denunciar.", "El informe no menciona qué materiales se usaron para construir la plaza.", "Cerrar la oficina demuestra que aumentaron los incidentes.", "La columna debería contar solo las denuncias que terminaron en condena."]',0,'Las denuncias registradas dependen de los incidentes y de la posibilidad de reportarlos. El cierre ofrece otra explicación para la disminución observada.','["Las denuncias registradas dependen de los incidentes y de la posibilidad de reportarlos. El cierre ofrece otra explicación para la disminución observada."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 1,'real',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=1 AND difficulty='real'),id FROM questions WHERE topic_id=1 AND prompt='Una columna afirma que una plaza quedó más segura porque disminuyeron las denuncias. El informe citado aclara que durante el mismo periodo cerró la oficina local donde muchos vecinos denunciaban.
+
+¿Qué objeción debilita más el argumento de la columna?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='real');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (1,'Un cartel promete «entrada para todos». En letra pequeña indica que la inscripción se hace únicamente por internet. Un artículo sobre el cartel recuerda que varias familias del barrio carecen de conexión.
+
+¿Cómo se relaciona el artículo con la promesa del cartel?','["Señala una condición que puede limitar el acceso anunciado.", "Desmiente que exista una inscripción por internet.", "Afirma que todas las familias tienen conexión.", "Explica por qué la entrada es gratuita."]',0,'La promesa presenta un acceso amplio. El artículo muestra que cumplir el requisito de inscripción puede ser difícil para parte del público.','["La promesa presenta un acceso amplio. El artículo muestra que cumplir el requisito de inscripción puede ser difícil para parte del público."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 1,'real',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=1 AND difficulty='real'),id FROM questions WHERE topic_id=1 AND prompt='Un cartel promete «entrada para todos». En letra pequeña indica que la inscripción se hace únicamente por internet. Un artículo sobre el cartel recuerda que varias familias del barrio carecen de conexión.
+
+¿Cómo se relaciona el artículo con la promesa del cartel?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='real');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (2,'En una biblioteca hay 8 novelas y 12 libros de historia. Se elige al azar un libro entre los 20, y todos tienen la misma probabilidad.
+
+¿Cuál es la probabilidad de elegir una novela?','["2/5", "3/5", "2/3", "1/8"]',0,'Hay 8 resultados favorables de 20 posibles. La fracción 8/20 se simplifica a 2/5.','["Hay 8 resultados favorables de 20 posibles. La fracción 8/20 se simplifica a 2/5."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 2,'semi',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=2 AND difficulty='semi'),id FROM questions WHERE topic_id=2 AND prompt='En una biblioteca hay 8 novelas y 12 libros de historia. Se elige al azar un libro entre los 20, y todos tienen la misma probabilidad.
+
+¿Cuál es la probabilidad de elegir una novela?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='semi');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (2,'Una receta para 6 personas requiere 450 g de arroz. Se quiere conservar la misma porción por persona.
+
+¿Cuánto arroz se necesita para 10 personas?','["750 g.", "600 g.", "675 g.", "900 g."]',0,'Cada persona recibe 450 ÷ 6 = 75 g. Para diez personas, multiplica 75 × 10.','["Cada persona recibe 450 ÷ 6 = 75 g. Para diez personas, multiplica 75 × 10."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 2,'semi',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=2 AND difficulty='semi'),id FROM questions WHERE topic_id=2 AND prompt='Una receta para 6 personas requiere 450 g de arroz. Se quiere conservar la misma porción por persona.
+
+¿Cuánto arroz se necesita para 10 personas?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='semi');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (2,'Una cafetería vende jugos a $5.000 y sándwiches a $8.000. El viernes vendió 18 jugos y 12 sándwiches. El sábado vendió 12 jugos y 18 sándwiches.
+
+¿Cómo cambió el ingreso total del viernes al sábado?','["Aumentó $18.000.", "Se mantuvo porque ambos días se vendieron 30 productos.", "Aumentó $48.000.", "Disminuyó $18.000."]',0,'El viernes ingresaron $186.000 y el sábado $204.000. Se vendió la misma cantidad, pero seis productos de $5.000 fueron sustituidos por seis de $8.000.','["El viernes ingresaron $186.000 y el sábado $204.000. Se vendió la misma cantidad, pero seis productos de $5.000 fueron sustituidos por seis de $8.000."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 2,'real',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=2 AND difficulty='real'),id FROM questions WHERE topic_id=2 AND prompt='Una cafetería vende jugos a $5.000 y sándwiches a $8.000. El viernes vendió 18 jugos y 12 sándwiches. El sábado vendió 12 jugos y 18 sándwiches.
+
+¿Cómo cambió el ingreso total del viernes al sábado?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='real');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (2,'Una tienda baja el precio inicial de un casco en 20 %. Una semana después sube el precio rebajado en 20 %.
+
+¿Cómo queda el precio final frente al inicial?','["Es 4 % menor.", "Queda igual.", "Es 4 % mayor.", "Es 20 % menor."]',0,'Si el precio inicial es 100, la rebaja lo deja en 80. El aumento se calcula sobre 80: 80 × 1,20 = 96.','["Si el precio inicial es 100, la rebaja lo deja en 80. El aumento se calcula sobre 80: 80 × 1,20 = 96."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 2,'real',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=2 AND difficulty='real'),id FROM questions WHERE topic_id=2 AND prompt='Una tienda baja el precio inicial de un casco en 20 %. Una semana después sube el precio rebajado en 20 %.
+
+¿Cómo queda el precio final frente al inicial?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='real');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (3,'Un colegio quiere ampliar el horario de la cancha. Los estudiantes piden practicar después de clase y los vecinos solicitan menos ruido de noche.
+
+¿Cuál propuesta considera las dos solicitudes?','["Abrir después de clase y fijar una hora de cierre antes de la noche.", "Permitir el uso deportivo únicamente durante las clases.", "Dejar la cancha abierta toda la noche sin restricciones.", "Reservar toda la tarde para reuniones de vecinos."]',0,'La propuesta ofrece tiempo después de clase y un límite que evita extender el ruido hasta la noche.','["La propuesta ofrece tiempo después de clase y un límite que evita extender el ruido hasta la noche."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 3,'semi',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=3 AND difficulty='semi'),id FROM questions WHERE topic_id=3 AND prompt='Un colegio quiere ampliar el horario de la cancha. Los estudiantes piden practicar después de clase y los vecinos solicitan menos ruido de noche.
+
+¿Cuál propuesta considera las dos solicitudes?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='semi');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (3,'Una investigadora estudia cómo se informó la apertura de un puente en 1975. Tiene un periódico de la semana de inauguración y un documental de 2020.
+
+¿Qué fuente le permite consultar directamente cómo se informó el hecho en su época?','["El periódico de la semana de inauguración.", "El documental de 2020.", "Una reseña actual del documental.", "Un mapa actual de las rutas del municipio."]',0,'El periódico es un registro contemporáneo de la cobertura que la investigadora quiere analizar.','["El periódico es un registro contemporáneo de la cobertura que la investigadora quiere analizar."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 3,'semi',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=3 AND difficulty='semi'),id FROM questions WHERE topic_id=3 AND prompt='Una investigadora estudia cómo se informó la apertura de un puente en 1975. Tiene un periódico de la semana de inauguración y un documental de 2020.
+
+¿Qué fuente le permite consultar directamente cómo se informó el hecho en su época?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='semi');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (3,'Un municipio instala iluminación en un parque. Aumenta su uso nocturno, pero residentes cercanos reportan que la luz entra a sus dormitorios.
+
+¿Qué alternativa permite conservar el uso nocturno y responder al problema reportado?','["Orientar luminarias hacia los senderos y medir la luz que llega a las viviendas.", "Instalar más luminarias del mismo tipo y medir solo la asistencia.", "Apagar todas las luces antes del anochecer y mantener el parque abierto.", "Conservar la iluminación y medir únicamente el consumo eléctrico."]',0,'La dirección de la luz puede limitar su llegada a las viviendas mientras ilumina los senderos. Medir en ambos sitios permite evaluar el resultado.','["La dirección de la luz puede limitar su llegada a las viviendas mientras ilumina los senderos. Medir en ambos sitios permite evaluar el resultado."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 3,'real',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=3 AND difficulty='real'),id FROM questions WHERE topic_id=3 AND prompt='Un municipio instala iluminación en un parque. Aumenta su uso nocturno, pero residentes cercanos reportan que la luz entra a sus dormitorios.
+
+¿Qué alternativa permite conservar el uso nocturno y responder al problema reportado?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='real');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (3,'Una alcaldía quiere conocer la opinión sobre cambiar una ruta de bus. Cerca de la terminal encuesta a quienes viajan a primera hora. La ruta también presta servicio al mediodía y por la noche.
+
+¿Qué ajuste ayuda a conocer mejor los posibles efectos del cambio?','["Incluir pasajeros de varias paradas y franjas horarias.", "Duplicar las entrevistas en la terminal a primera hora.", "Consultar solo a quienes dejaron de usar esa ruta.", "Entrevistar únicamente a los conductores del turno de la mañana."]',0,'El lugar y la hora limitan el grupo consultado. Ampliar ambos criterios permite incluir distintos patrones de viaje.','["El lugar y la hora limitan el grupo consultado. Ampliar ambos criterios permite incluir distintos patrones de viaje."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 3,'real',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=3 AND difficulty='real'),id FROM questions WHERE topic_id=3 AND prompt='Una alcaldía quiere conocer la opinión sobre cambiar una ruta de bus. Cerca de la terminal encuesta a quienes viajan a primera hora. La ruta también presta servicio al mediodía y por la noche.
+
+¿Qué ajuste ayuda a conocer mejor los posibles efectos del cambio?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='real');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (4,'Un estudiante agita dos frascos cerrados: uno con agua fría y otro con agua tibia. Ambos contienen la misma cantidad de azúcar y de agua.
+
+¿Qué debe medir para comparar la rapidez de disolución?','["El tiempo hasta que deje de verse azúcar sin disolver.", "El peso de cada tapa.", "El volumen total de los frascos.", "La cantidad de azúcar antes de comenzar."]',0,'Con cantidades iniciales iguales, el tiempo para disolver el azúcar permite comparar la rapidez.','["Con cantidades iniciales iguales, el tiempo para disolver el azúcar permite comparar la rapidez."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 4,'semi',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=4 AND difficulty='semi'),id FROM questions WHERE topic_id=4 AND prompt='Un estudiante agita dos frascos cerrados: uno con agua fría y otro con agua tibia. Ambos contienen la misma cantidad de azúcar y de agua.
+
+¿Qué debe medir para comparar la rapidez de disolución?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='semi');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (4,'Dos lámparas iguales están conectadas en paralelo. Un interruptor abre solamente el camino de una de ellas.
+
+¿Qué pasa con la otra lámpara si la fuente sigue conectada?','["Sigue encendida porque conserva su propio camino cerrado.", "Se apaga porque perdió su único camino cerrado.", "Se apaga porque el interruptor desconecta la fuente.", "Se enciende y apaga con la otra lámpara."]',0,'Cada rama en paralelo tiene su propio camino. Abrir una rama deja intacta la otra.','["Cada rama en paralelo tiene su propio camino. Abrir una rama deja intacta la otra."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 4,'semi',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=4 AND difficulty='semi'),id FROM questions WHERE topic_id=4 AND prompt='Dos lámparas iguales están conectadas en paralelo. Un interruptor abre solamente el camino de una de ellas.
+
+¿Qué pasa con la otra lámpara si la fuente sigue conectada?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='semi');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (4,'Dos vasos iguales contienen 200 mL de agua a 70 °C. Uno tiene tapa y el otro queda abierto. Tras 20 minutos hay 195 mL en el vaso tapado y 179 mL en el abierto.
+
+¿Qué conclusión respaldan directamente los datos?','["En esas condiciones, el vaso con tapa perdió menos líquido en 20 minutos.", "La tapa hizo que ambos vasos conservaran la misma temperatura.", "Todo el líquido que salió del vaso abierto se convirtió en gotas visibles.", "El vaso abierto siempre pierde 21 mL, sin importar la temperatura inicial."]',0,'Restar los volúmenes finales a 200 mL da pérdidas de 5 y 21 mL. Solo se midió la diferencia de volumen en esas condiciones.','["Restar los volúmenes finales a 200 mL da pérdidas de 5 y 21 mL. Solo se midió la diferencia de volumen en esas condiciones."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 4,'real',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=4 AND difficulty='real'),id FROM questions WHERE topic_id=4 AND prompt='Dos vasos iguales contienen 200 mL de agua a 70 °C. Uno tiene tapa y el otro queda abierto. Tras 20 minutos hay 195 mL en el vaso tapado y 179 mL en el abierto.
+
+¿Qué conclusión respaldan directamente los datos?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='real');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (4,'Un equipo quiere saber si una funda de tela reduce el calentamiento de una botella al sol. En la primera prueba puso la botella con funda a la sombra y la botella sin funda al sol.
+
+¿Cómo debe cambiar el diseño para evaluar la funda?','["Poner ambas botellas al sol, con igual agua y temperatura inicial, y cambiar solo la funda.", "Dejar una al sol y otra a la sombra, y medirlas por más tiempo.", "Usar botellas de distintos tamaños y cubrir ambas con tela.", "Poner ambas al sol, pero enfriar primero solo la botella con funda."]',0,'La primera comparación cambia la funda y la exposición. El nuevo diseño mantiene iguales las demás condiciones y permite atribuir una diferencia a la funda.','["La primera comparación cambia la funda y la exposición. El nuevo diseño mantiene iguales las demás condiciones y permite atribuir una diferencia a la funda."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 4,'real',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=4 AND difficulty='real'),id FROM questions WHERE topic_id=4 AND prompt='Un equipo quiere saber si una funda de tela reduce el calentamiento de una botella al sol. En la primera prueba puso la botella con funda a la sombra y la botella sin funda al sol.
+
+¿Cómo debe cambiar el diseño para evaluar la funda?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='real');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (5,'A sign reads: “Return borrowed equipment to the front desk before leaving.”
+
+What must visitors do?','["Give the equipment back before they leave.", "Borrow equipment at the exit.", "Leave the equipment outside.", "Return the equipment the following day."]',0,'“Return” means give back. “Before leaving” indica el momento límite.','["“Return” means give back. “Before leaving” indica el momento límite."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 5,'semi',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=5 AND difficulty='semi'),id FROM questions WHERE topic_id=5 AND prompt='A sign reads: “Return borrowed equipment to the front desk before leaving.”
+
+What must visitors do?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='semi');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (5,'Ana asks, “Could you help me carry these boxes?” Luis replies, “Of course, as soon as I finish this call.”
+
+When will Luis help?','["After the call.", "Before making the call.", "During the call.", "After Ana leaves."]',0,'“As soon as I finish” expresa que ayudará apenas termine la llamada.','["“As soon as I finish” expresa que ayudará apenas termine la llamada."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 5,'semi',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=5 AND difficulty='semi'),id FROM questions WHERE topic_id=5 AND prompt='Ana asks, “Could you help me carry these boxes?” Luis replies, “Of course, as soon as I finish this call.”
+
+When will Luis help?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='semi');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (5,'A school club used to meet on Tuesdays. Few students from the afternoon shift could attend because their classes ended late. The club moved its meetings to Saturday and attendance increased, even though the activities stayed the same.
+
+What best explains the increase in attendance?','["The new schedule reduced a conflict for some students.", "The club introduced more interesting activities.", "The afternoon shift moved its classes to Saturday.", "The Tuesday meetings became longer."]',0,'The activities stayed the same. The schedule change removed the barrier mentioned in the passage.','["The activities stayed the same. The schedule change removed the barrier mentioned in the passage."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 5,'real',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=5 AND difficulty='real'),id FROM questions WHERE topic_id=5 AND prompt='A school club used to meet on Tuesdays. Few students from the afternoon shift could attend because their classes ended late. The club moved its meetings to Saturday and attendance increased, even though the activities stayed the same.
+
+What best explains the increase in attendance?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='real');
+INSERT INTO questions (topic_id,prompt,options,answer,explanation,steps,terms) VALUES (5,'A review says: “The museum guide was friendly and the exhibits were well explained. Still, I would recommend allowing more time between groups, since we could barely finish reading the final display.”
+
+What is the reviewer mainly asking the museum to improve?','["The pace at which groups move through the exhibits.", "The friendliness of its guides.", "The content of the exhibit explanations.", "The number of displays that are open."]',0,'The reviewer praises the guide and explanations. The suggestion concerns the time available before the next group.','["The reviewer praises the guide and explanations. The suggestion concerns the time available before the next group."]',NULL) ON CONFLICT(topic_id,prompt) DO NOTHING;
+INSERT INTO quizzes SELECT 5,'real',(SELECT COALESCE(MAX(position),-1)+1 FROM quizzes WHERE topic_id=5 AND difficulty='real'),id FROM questions WHERE topic_id=5 AND prompt='A review says: “The museum guide was friendly and the exhibits were well explained. Still, I would recommend allowing more time between groups, since we could barely finish reading the final display.”
+
+What is the reviewer mainly asking the museum to improve?' AND NOT EXISTS (SELECT 1 FROM quizzes WHERE question_id=questions.id AND difficulty='real');
 COMMIT;

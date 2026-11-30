@@ -9,3 +9,35 @@
 .inline-tutor{margin-top:15px;padding:12px;background:#f0f4e6;border-radius:12px}.inline-tutor summary{cursor:pointer;font-weight:700}.inline-tutor form{margin-top:10px}.inline-log:not(:empty){margin:12px 0}.inline-log .chat{margin-bottom:0}.solution dl{margin:0}.solution dt{font-weight:700}.solution dd{margin:3px 0 10px}.inline-tutor input{max-width:100%}
 
 .question-prompt { white-space: pre-line; }
+
+.question-subject {
+  margin-bottom: .65rem;
+  color: #255a49;
+  font-weight: 700;
+}
+.favorite { position: relative; min-width: 44px; }
+.favorite:is(:hover,:focus-visible)::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 5px);
+  right: 0;
+  width: max-content;
+  max-width: 12rem;
+  background: #18362d;
+  color: white;
+  padding: .35rem .6rem;
+  border-radius: .4rem;
+}
+.search-results { overflow-wrap: anywhere; }
+.search-results article { margin-block: .75rem; }
+.question-prompt + .stack button { text-align: left; white-space: normal; }
+#create button { margin-block: .25rem; }
+@media (max-width: 640px) {
+  main { padding-inline: 1rem; }
+  nav { scrollbar-width: thin; }
+  nav button, main button, #create button { min-height: 44px; }
+  #create .row > *, main .row > * { min-width: 0; }
+  #create > button:not(.close) { width: 100%; }
+  h1, h2, h3 { overflow-wrap: anywhere; }
+}
