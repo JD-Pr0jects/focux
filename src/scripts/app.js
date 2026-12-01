@@ -11,12 +11,37 @@ let state={plan:null,saber:{scores:{},due:{}},chat:[]};
 try{const saved=JSON.parse(localStorage.getItem(key));if(saved)state=saved;}catch{}
 let page='inicio', practice='quiz', selected=0, session=null, feedback='', revealed=false, cardIndex=0, enabled=false, busy=false, timer, previewTopic=null;
 const view=$('#view'), notice=$('#notice'), editor=$('#editor');
+const menuToggle = $('.menu-toggle');
+const studyNavigation = $('#study-navigation');
+
+function setMenuExpanded(expanded) {
+ menuToggle.setAttribute('aria-expanded', String(expanded));
+}
+
+menuToggle.addEventListener('click', () => {
+ setMenuExpanded(menuToggle.getAttribute('aria-expanded') === 'false');
+});
+
+document.addEventListener('click', event => {
+ if (!menuToggle.contains(event.target) && !studyNavigation.contains(event.target)) {
+  setMenuExpanded(false);
+ }
+});
+
+document.addEventListener('keydown', event => {
+ if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true' && menuToggle.offsetWidth) {
+  setMenuExpanded(false);
+  menuToggle.focus();
+ }
+});
+
 function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{notice.textContent='El navegador no pudo guardar el progreso.';}}
 function setPage(next){
  if(page==='session'&&next!=='session'&&!session.done){
   if(!confirm('¿Salir de esta práctica? Se perderán las respuestas de este intento.'))return;
   clearInterval(timer);
  }
+ setMenuExpanded(false);
  page=next;feedback='';notice.textContent='';render();
 }
 function activity(){
