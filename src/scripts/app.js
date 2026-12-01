@@ -86,9 +86,37 @@ function favoriteButton(plan){
  const label=plan.favorite?'Quitar de favoritos':'Agregar a favoritos';
  return '<button type="button" class="favorite" data-action="favorite" data-id="'+esc(plan.id)+'" aria-label="'+label+'" aria-pressed="'+Boolean(plan.favorite)+'" data-tooltip="'+label+'">'+(plan.favorite?'★':'☆')+'</button>';
 }
+const appearanceOptions = {
+ style: [['cuaderno', 'Cuaderno de estudio'], ['clasico', 'Clásico']],
+ mode: [['light', 'Claro'], ['dark', 'Oscuro'], ['system', 'Según el dispositivo']],
+};
+const appearance = {style: 'cuaderno', mode: 'light'};
+try {
+ const saved = JSON.parse(localStorage.getItem('focux-appearance'));
+ for (const [key, options] of Object.entries(appearanceOptions)) {
+  if (options.some(([value]) => value === saved?.[key])) appearance[key] = saved[key];
+ }
+} catch {}
+
+function applyAppearance() {
+ document.documentElement.dataset.style = appearance.style;
+ document.documentElement.dataset.mode = appearance.mode;
+}
+
+function renderSettings() {
+ const select = (key, label) => '<label>'+label+'<select data-appearance="'+key+'">'+
+  appearanceOptions[key].map(([value, name]) => '<option value="'+value+'"'+
+   (appearance[key] === value ? ' selected' : '')+'>'+name+'</option>').join('')+'</select></label>';
+ view.innerHTML = '<h1>Configuración</h1><section class="card section"><h2>Apariencia</h2>'+
+  select('style', 'Estilo')+select('mode', 'Modo de color')+'</section>';
+}
+
+applyAppearance();
+
 function render(){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'));
  const plan=state.plan;
+ if(page==='configuracion')renderSettings();
  if(page==='historial')renderHistory();
  if(page==='recordatorio')renderReminder();
  if(page==='inicio'){
@@ -451,6 +479,14 @@ document.addEventListener('click',async e=>{
  }
 });
 document.addEventListener('change',e=>{
+ const key = e.target.dataset.appearance;
+ if (key && appearanceOptions[key]?.some(([value]) => value === e.target.value)) {
+  appearance[key] = e.target.value;
+  applyAppearance();
+  try { localStorage.setItem('focux-appearance', JSON.stringify(appearance)); }
+  catch { notice.textContent = 'No se pudo guardar la apariencia en este navegador.'; }
+  return;
+ }
  if(e.target.id!=='topic-select')return;
  const [projectId,index]=JSON.parse(e.target.value);
  const project=practiceProjects().find(plan=>plan.id===projectId);
@@ -512,7 +548,7 @@ document.addEventListener('submit',async e=>{
 const nav = document.createElement('button');
 nav.dataset.page='saber';nav.innerHTML='◎ <span>Saber 11°</span>';
 $('nav').insertBefore(nav,$('nav button[data-page=tutor]'));
-for(const [id,label] of [['historial','Mi progreso'],['recordatorio','Lección diaria']]){
+for(const [id,label] of [['historial','Mi progreso'],['recordatorio','Lección diaria'],['configuracion','Configuración']]){
  const link=document.createElement('button');link.dataset.page=id;link.textContent=label;$('nav').append(link);
 }
 $('input[name=date]').min=day();
