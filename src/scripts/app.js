@@ -1,5 +1,5 @@
-import { brief, studyResults } from './research.js';
-import { officialSearch } from './google.js';
+import { brief, studyResults, relatedExplanation } from './research.js';
+import { googleSearch, officialSearch } from './google.js';
 
 const { saber, demo, levelBank } = JSON.parse(document.getElementById('question-bank').textContent);
 const $ = s => document.querySelector(s);
@@ -286,7 +286,8 @@ function solution(item,answer,i){
  '<h4>Cómo se resuelve</h4><ol>'+steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><p><strong>Lógica</strong> · '+esc(item.why)+'</p>'+
  (item.source?'<p class="muted">Apunte · '+esc(item.source)+'</p>':'')+
  (item.terms?'<h4>Palabras clave</h4><dl>'+Object.entries(item.terms).filter(([,value])=>typeof value==='string').map(([word,definition])=>'<dt>'+esc(word)+'</dt><dd>'+esc(definition)+'</dd>').join('')+'</dl>':'')+
- '<details class="inline-tutor"><summary>Consultar una explicación</summary><div class="inline-log stack" role="log" aria-live="polite"></div><form id="review-chat-'+i+'" data-index="'+i+'"><label>Tu duda <input name="question" required maxlength="1000" placeholder="Ej. ¿Qué significa concesión?"></label><button class="primary">Buscar aquí</button></form></details></article>';
+ '<button type="button" class="primary" data-action="explain" data-index="'+i+'" aria-expanded="false" aria-controls="explanation-'+i+'">Explícame</button>'+
+ '<div id="explanation-'+i+'" class="stack" aria-live="polite" hidden></div></article>';
 }
 const levels = {
  prueba: ['Prueba','Preguntas sencillas de una sola idea o un cálculo directo.'],
@@ -311,14 +312,31 @@ function rotateSaber(area,count){
 function startSaber(areas,minutes){
  begin(areas.flatMap(area=>rotateSaber(area,2)),'saber',minutes);
 }
-function searchReview(form,question){
- const item=session?.items[Number(form.dataset.index)];
- if(!session?.done||!item||!question)return;
- const target=form.previousElementSibling;
- const query=question.replace(/^(¿?por qué|¿?qué es|¿?cómo funciona)\s+/i,'').replace(/[¿?]$/,'').trim();
- const generic=/^(?:(?:es|esta|está) (?:la )?(?:correcta|respuesta correcta)|esa respuesta|es así|cómo se resuelve(?: paso a paso)?)$/i.test(query);
- const contextual=generic?item.q.replace(/\s+/g,' ').slice(0,240):query;
- return showResearch(target,contextual||question);
+async function explainReview(button, item) {
+ if (!session?.done || !item) return;
+ const panel = document.getElementById(button.getAttribute('aria-controls'));
+ panel.hidden = !panel.hidden;
+ button.setAttribute('aria-expanded', String(!panel.hidden));
+ if (panel.hidden || panel.hasChildNodes()) return;
+
+ const correct = item.options[item.answer];
+ const query = [item.q.replace(/\s+/g, ' ').slice(0, 500), correct, item.why].join(' ');
+ panel.innerHTML = '<a href="'+esc(googleSearch(query))+'" target="_blank" rel="noopener noreferrer">Ver esta pregunta y su respuesta en Google</a><div role="status">Buscando una fuente relacionada…</div>';
+ const resultPanel = panel.lastElementChild;
+ let result;
+ try {
+  result = await relatedExplanation(item, correct);
+ } catch {
+  resultPanel.textContent = 'No se pudo consultar la fuente complementaria. Puedes usar los pasos de la solución o abrir la búsqueda en Google.';
+  return;
+ }
+ if (!result) {
+  resultPanel.textContent = 'No se encontró una fuente suficientemente relacionada. Revisa los pasos de la solución de esta pregunta.';
+  return;
+ }
+ resultPanel.innerHTML = '<details open><summary>Explicación relacionada de Wikipedia</summary>'+
+  '<p>'+esc(brief(result.extract))+'</p><details><summary>Leer más</summary><p>'+esc(result.extract)+'</p></details>'+
+  '<a href="'+esc(result.url)+'" target="_blank" rel="noopener noreferrer">'+esc(result.title)+'</a></details>';
 }
 function sessionSources(s){
  const links=(s.sources||[]).filter(source=>/^https:\/\//.test(source.url));
@@ -418,7 +436,7 @@ document.addEventListener('click',async e=>{
  case 'prev':session.index--;render();break;
  case 'next':session.index++;render();break;
  case 'finish':finish();break;
- case 'explain':previewTopic=session.items[i];setPage('tutor');$('textarea[name=question]').value='Explícame esta pregunta con una pista y después muéstrame cómo llegar a la respuesta. '+previewTopic.q+' '+previewTopic.options.join(' / ');break;
+ case 'explain':await explainReview(b,session?.items[i]);break;
  case 'dictate':dictate();break;
  case 'clear-chat':state.chat=[];previewTopic=null;save();render();break;
  case 'stop':window.speechSynthesis?.cancel();break;
@@ -444,7 +462,6 @@ document.addEventListener('input',e=>{if(e.target.id==='speed')drawMotion();});
 document.addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target, data=new FormData(f), b=e.submitter;
  if(f.id==='research')return showResearch(f.querySelector('.search-results'),data.get('q').trim());
- if(f.id.startsWith('review-chat-'))return searchReview(f,data.get('question').trim());
  if(f.id==='reminder'){
   const time=data.get('time');
   if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return;
