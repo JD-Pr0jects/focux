@@ -161,7 +161,7 @@ function renderPractice(){
  }
  if(practice==='oral')content='<p>'+esc(t.cards[0].q)+'</p><form id="oral"><label>Explica con tus palabras<textarea name="question" required maxlength="5000"></textarea></label><button type="button" data-action="dictate">Dictar</button><button>'+(enabled?'Evaluar respuesta':'Comparar con el material')+'</button></form>';
  if(practice==='podcast')content='<p>Escucha el tema y contesta una pregunta de repaso.</p><button data-action="speak">▶ Escuchar</button><button data-action="pause">Pausar / continuar</button><button data-action="stop">Detener</button><button data-action="podcast-test">Practicar el tema</button>';
- view.innerHTML='<h1>Practicar</h1><div class="section row">'+Object.entries(labels).map(([id,label])=>'<button class="'+(id===practice?'selected':'')+'" data-action="practice-mode" data-mode="'+id+'">'+label+'</button>').join('')+'</div><label>Tema<select id="topic-select">'+practiceOptions()+'</select></label><article class="card"><h3>'+esc(t.title)+'</h3>'+content+(feedback?'<p class="chat">'+esc(feedback)+'</p>':'')+'</article>';
+ view.innerHTML='<h1>Practicar</h1><div class="section practice-modes">'+Object.entries(labels).map(([id,label])=>'<button class="'+(id===practice?'selected':'')+'" data-action="practice-mode" data-mode="'+id+'">'+label+'</button>').join('')+'</div><label>Tema<select id="topic-select">'+practiceOptions()+'</select></label><article class="card"><h3>'+esc(t.title)+'</h3>'+content+(feedback?'<p class="chat">'+esc(feedback)+'</p>':'')+'</article>';
 }
 function renderReminder(){
  const reminder=state.reminder;
@@ -287,7 +287,7 @@ function solution(item,answer,i){
  (item.source?'<p class="muted">Apunte · '+esc(item.source)+'</p>':'')+
  (item.terms?'<h4>Palabras clave</h4><dl>'+Object.entries(item.terms).filter(([,value])=>typeof value==='string').map(([word,definition])=>'<dt>'+esc(word)+'</dt><dd>'+esc(definition)+'</dd>').join('')+'</dl>':'')+
  '<button type="button" class="primary" data-action="explain" data-index="'+i+'" aria-expanded="false" aria-controls="explanation-'+i+'">Explícame</button>'+
- '<div id="explanation-'+i+'" class="stack" aria-live="polite" hidden></div></article>';
+ '<div id="explanation-'+i+'" class="review-explanation" aria-live="polite" hidden></div></article>';
 }
 const levels = {
  prueba: ['Prueba','Preguntas sencillas de una sola idea o un cálculo directo.'],
@@ -321,7 +321,7 @@ async function explainReview(button, item) {
 
  const correct = item.options[item.answer];
  const query = [item.q.replace(/\s+/g, ' ').slice(0, 500), correct, item.why].join(' ');
- panel.innerHTML = '<a href="'+esc(googleSearch(query))+'" target="_blank" rel="noopener noreferrer">Ver esta pregunta y su respuesta en Google</a><div role="status">Buscando una fuente relacionada…</div>';
+ panel.innerHTML = '<p><strong>'+esc(correct)+'</strong></p><p>'+esc(item.why)+'</p><a href="'+esc(googleSearch(query))+'" target="_blank" rel="noopener noreferrer">Ver esta pregunta y su respuesta en Google</a><div role="status">Buscando una fuente relacionada…</div>';
  const resultPanel = panel.lastElementChild;
  let result;
  try {
